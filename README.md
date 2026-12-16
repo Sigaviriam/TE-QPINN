@@ -5,6 +5,8 @@ Réplica de Tran et al., *Quantum-Assisted Trainable-Embedding PINNs for Parabol
 Simón Gaviria · Computación Cuántica · Universidad Nacional · diciembre de 2026
 
 - Resultados y conclusiones: [INFORME_TE-QPINN.pdf](INFORME_TE-QPINN.pdf) (fuente: [INFORME_TE-QPINN.md](INFORME_TE-QPINN.md)).
+- Presentación (16 diapositivas): [presentacion/Presentacion_TE-QPINN.pdf](presentacion/Presentacion_TE-QPINN.pdf).
+- Guía para presentar el estudio, diapositiva por diapositiva: [presentacion/GUIA_presentacion.pdf](presentacion/GUIA_presentacion.pdf) (también en `.docx` y `.md`).
 - Detalle técnico y supuestos: [README_1d.md](README_1d.md) y [README_2d.md](README_2d.md).
 
 Los resultados ya están en el repositorio (carpetas `results_*`, con checkpoints `.pt`, predicciones `.npz`, figuras y `summary_*.json`). No hace falta volver a entrenar para ver las figuras o las tablas.

@@ -1,0 +1,22 @@
+evaluación: 21 tiempos × 41 x = 861 puntos
+fake_torino/fnn: transpilado {"vqc": {"depth": 59, "ops": {"rz": 136, "sx": 86, "cz": 15, "measure": 6, "x": 2, "barrier": 1}, "physical_qubits": [73, 82, 81, 80, 92, 99]}}
+fnn: |u_qiskit - u_pennylane|max = 1.11e-15   exacto: L2 8.639e-04 Linf 1.795e-03  [2s]
+  shots     1000: L2 2.644e-01 ± 4.2e-04  Linf 3.137e-01 ± 1.1e-02  factor f 0.7389  L2 tras dividir por f 5.277e-02  [24s]
+  shots    10000: L2 2.633e-01 ± 1.1e-04  Linf 2.761e-01 ± 5.6e-05  factor f 0.7374  L2 tras dividir por f 1.726e-02  [38s]
+  shots   100000: L2 2.631e-01 ± 1.5e-05  Linf 2.676e-01 ± 4.5e-04  factor f 0.7374  L2 tras dividir por f 6.021e-03  [181s]
+fake_torino/qnn: transpilado {"vqc": {"depth": 59, "ops": {"rz": 136, "sx": 86, "cz": 15, "measure": 6, "x": 2, "barrier": 1}, "physical_qubits": [73, 82, 81, 80, 92, 99]}, "emb": {"depth": 59, "ops": {"rz": 136, "sx": 86, "cz": 15, "measure": 6, "x": 2, "barrier": 1}, "physical_qubits": [73, 82, 81, 80, 92, 99]}}
+qnn: |u_qiskit - u_pennylane|max = 1.55e-15   exacto: L2 1.858e-03 Linf 3.419e-03  [4s]
+  shots     1000: L2 2.957e-01 ± 4.8e-04  Linf 3.593e-01 ± 1.1e-03  factor f 0.7120  L2 tras dividir por f 9.239e-02  [48s]
+  shots    10000: L2 2.822e-01 ± 1.3e-04  Linf 2.977e-01 ± 1.5e-03  factor f 0.7189  L2 tras dividir por f 3.081e-02  [76s]
+  shots   100000: L2 2.810e-01 ± 2.2e-04  Linf 2.895e-01 ± 2.8e-03  factor f 0.7195  L2 tras dividir por f 1.528e-02  [367s]
+evaluación: 21 tiempos × 41 x = 861 puntos
+fake_brisbane/fnn: transpilado {"vqc": {"depth": 66, "ops": {"rz": 158, "sx": 89, "ecr": 15, "measure": 6, "x": 3, "barrier": 1}, "physical_qubits": [112, 126, 125, 124, 123, 122]}}
+fnn: |u_qiskit - u_pennylane|max = 1.11e-15   exacto: L2 8.639e-04 Linf 1.795e-03  [2s]
+  shots     1000: L2 2.174e-01 ± 1.8e-05  Linf 2.740e-01 ± 7.3e-04  factor f 0.7865  L2 tras dividir por f 4.942e-02  [26s]
+  shots    10000: L2 2.143e-01 ± 7.4e-05  Linf 2.337e-01 ± 4.0e-03  factor f 0.7867  L2 tras dividir por f 1.921e-02  [40s]
+  shots   100000: L2 2.141e-01 ± 3.9e-05  Linf 2.201e-01 ± 6.5e-04  factor f 0.7866  L2 tras dividir por f 1.215e-02  [184s]
+fake_brisbane/qnn: transpilado {"vqc": {"depth": 66, "ops": {"rz": 158, "sx": 89, "ecr": 15, "measure": 6, "x": 3, "barrier": 1}, "physical_qubits": [112, 126, 125, 124, 123, 122]}, "emb": {"depth": 66, "ops": {"rz": 158, "sx": 89, "ecr": 15, "measure": 6, "x": 3, "barrier": 1}, "physical_qubits": [112, 126, 125, 124, 123, 122]}}
+qnn: |u_qiskit - u_pennylane|max = 1.55e-15   exacto: L2 1.858e-03 Linf 3.419e-03  [4s]
+  shots     1000: L2 2.810e-01 ± 1.3e-03  Linf 3.602e-01 ± 6.5e-03  factor f 0.7273  L2 tras dividir por f 9.213e-02  [53s]
+  shots    10000: L2 2.681e-01 ± 1.1e-04  Linf 2.950e-01 ± 3.2e-03  factor f 0.7334  L2 tras dividir por f 3.573e-02  [81s]
+  shots   100000: L2 2.675e-01 ± 1.2e-05  Linf 2.830e-01 ± 7.0e-05  factor f 0.7333  L2 tras dividir por f 2.145e-02  [376s]

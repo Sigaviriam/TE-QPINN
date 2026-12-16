@@ -1,0 +1,71 @@
+{
+ "pinn": {
+  "L2_rel": 0.0005864573879705591,
+  "Linf_abs": 0.001570022852063424,
+  "Linf_rel": 0.001570022852063424,
+  "MSE": 1.662597836814003e-07,
+  "RMS": 0.00040774965810089935,
+  "params": 7851,
+  "total_loss": 6.635635804320333e-07,
+  "epochs": 150,
+  "seconds": 140.3,
+  "cfg": {
+   "qubits": 6,
+   "layers": 3,
+   "emb_layers": null,
+   "entangle": "chain",
+   "n_int": 50,
+   "max_iter": 20,
+   "lam_bc": 1.0,
+   "lam_ic": 1.0,
+   "ic_sign": 1.0,
+   "seed": 1
+  }
+ },
+ "fnn": {
+  "L2_rel": 0.0010949893914079718,
+  "Linf_abs": 0.002088804298564062,
+  "Linf_rel": 0.002088804298564062,
+  "MSE": 5.796076526299271e-07,
+  "RMS": 0.0007613196783414489,
+  "params": 260,
+  "total_loss": 2.652760187437428e-06,
+  "epochs": 150,
+  "seconds": 7680.8,
+  "cfg": {
+   "qubits": 6,
+   "layers": 3,
+   "emb_layers": null,
+   "entangle": "chain",
+   "n_int": 50,
+   "max_iter": 20,
+   "lam_bc": 1.0,
+   "lam_ic": 1.0,
+   "ic_sign": 1.0,
+   "seed": 1
+  }
+ },
+ "qnn": {
+  "L2_rel": 0.0007190636414801784,
+  "Linf_abs": 0.0017809932928130046,
+  "Linf_rel": 0.0017809932928130046,
+  "MSE": 2.499475862896491e-07,
+  "RMS": 0.0004999475835421641,
+  "params": 108,
+  "total_loss": 1.7880868392602344e-06,
+  "epochs": 150,
+  "seconds": 8181.5,
+  "cfg": {
+   "qubits": 6,
+   "layers": 3,
+   "emb_layers": null,
+   "entangle": "chain",
+   "n_int": 50,
+   "max_iter": 20,
+   "lam_bc": 1.0,
+   "lam_ic": 1.0,
+   "ic_sign": 1.0,
+   "seed": 1
+  }
+ }
+}

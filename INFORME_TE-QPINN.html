@@ -1,0 +1,969 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Estudio de reproducibilidad de TE-QPINN (1D, 2D y extensión a Qiskit)</title><style>body{font-family:'DejaVu Sans',sans-serif;font-size:10pt;line-height:1.45;max-width:180mm;margin:auto;color:#222}
+h1{font-size:17pt;border-bottom:2px solid #444;padding-bottom:4px}h2{font-size:13.5pt;margin-top:1.6em;border-bottom:1px solid #bbb}
+h3{font-size:11.5pt}table{border-collapse:collapse;margin:.6em 0;font-size:8.8pt;page-break-inside:avoid}
+th,td{border:1px solid #bbb;padding:3px 6px;text-align:left}th{background:#eee}code{font-size:8.5pt;background:#f3f3f3;padding:0 2px}
+figure{margin:.5em 0;text-align:center;page-break-inside:avoid}img{max-width:100%;max-height:105mm}figcaption{font-size:8pt;color:#666}
+a{color:#1a4f8b;text-decoration:none}@page{size:A4;margin:16mm 14mm}</style></head><body><h1>Estudio de reproducibilidad de TE-QPINN (1D, 2D y extensión a Qiskit)</h1>
+<p>Paper: Tran et al., <em>Quantum-Assisted Trainable-Embedding PINNs for Parabolic PDEs</em>, arXiv:2602.14596v1.
+Fecha: 2026-12-12. Entrenamiento con simulación clásica exacta de los circuitos (PennyLane 0.45.1,
+<code>default.qubit</code>, backprop; torch 2.15 en CPU). Inferencia adicional en Qiskit 2.6.3 / Qiskit Aer 0.18.4.
+Detalle técnico en <a href="README_1d.md">README_1d.md</a> y <a href="README_2d.md">README_2d.md</a>.</p>
+<h2>Conclusión</h2>
+<ul>
+<li><strong>1D: se reproduce en orden de magnitud.</strong> Con 3 semillas, la media del error L2 de cada modelo coincide
+  con el paper dentro de un factor menor que 2 (PINN 9,7e-4, FNN 1,0e-3, QNN 2,1e-3; paper 1,0e-3, 9,7e-4,
+  3,4e-3). El orden entre modelos <strong>no es robusto</strong>: FNN &lt; PINN &lt; QNN solo sale con la semilla 0; PINN y FNN
+  quedan empatados dentro de la dispersión, y QNN es el peor en promedio pero no en todas las semillas.</li>
+<li><strong>2D: no se reproduce.</strong> PINN y FNN-TE-QPINN resuelven bien el problema, con errores L2 ~20–60× menores que
+  los publicados. Las métricas 2D del paper son internamente inconsistentes con sus propias figuras y
+  conteos de parámetros (sección 6). QNN-TE-QPINN coincide con el paper en L2 (~0,86), pero porque cae en
+  una solución casi constante. El diagnóstico (secciones 3–4) muestra que su embedding cuántico de
+  4 qubits no puede representar la solución 2D.</li>
+<li><strong>Aporte adicional (no está en el paper):</strong> inferencia 1D en Qiskit con shots, ruido de equipos IBM
+  simulados y mitigación de errores (sección 5).</li>
+</ul>
+<h2>Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>¿Replica el paper?</th>
+<th>Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1D (ecuación de calor)</td>
+<td><strong>Sí, en orden de magnitud</strong></td>
+<td>Con 3 semillas, errores L2 y L∞ medios de los 3 modelos dentro de un factor &lt; 2 del paper. El ranking del paper (FNN &lt; PINN &lt; QNN) solo aparece con la semilla 0.</td>
+</tr>
+<tr>
+<td>2D (versión reducida)</td>
+<td><strong>No</strong></td>
+<td>Pérdidas de PINN y FNN en el orden del paper, pero errores L2 ~30–60× menores. QNN coincide en L2 (0,858 frente a 0,860), pero porque aprende una solución casi constante. Las métricas 2D del paper son internamente inconsistentes.</td>
+</tr>
+<tr>
+<td>2D (grilla completa 50³)</td>
+<td><strong>No</strong></td>
+<td>PINN: L2 1,63e-2 (paper 0,962); FNN: L2 3,48e-2 (paper 0,710), ~20–60× menores. Aquí FNN queda peor que PINN, al revés que en el paper. QNN solo llegó a la época 18 de 150 (sin GPU) y se estanca igual que en la reducida.</td>
+</tr>
+<tr>
+<td>QNN en 2D (diagnóstico)</td>
+<td>—</td>
+<td>El embedding cuántico de 4 qubits no puede representar la solución 2D (ni siquiera ajustándola de forma supervisada); 5 codificaciones probadas. No es un problema de entrenamiento.</td>
+</tr>
+<tr>
+<td>Extensión Qiskit (1D)</td>
+<td>—</td>
+<td>Circuitos reconstruidos idénticos (1e-15). Con shots, el error escala como 1/√shots (~10⁶ shots por punto para L2 ~1e-3). Con ruido de equipos IBM simulados el error sube a 21–30 %; la mitigación (REM + ZNE) lo baja a 1,2–2,5 %.</td>
+</tr>
+</tbody>
+</table>
+<p>Los tres modelos comparados: <strong>PINN</strong> (red clásica), <strong>FNN-TE-QPINN</strong> (embedding clásico + circuito
+variacional) y <strong>QNN-TE-QPINN</strong> (embedding cuántico + circuito variacional). Métricas como en el paper:
+L2 = error L2 relativo ‖e‖/‖u_ref‖; L∞ = máximo error absoluto; referencia RK45 por método de líneas.</p>
+<h2>1. Caso 1D</h2>
+<p>u_t = (0,01/π) u_xx en x ∈ [-1,1], t ∈ [0,1]; u(0,x) = sin(πx); u = 0 en los bordes. 6 qubits,
+<strong>3 capas</strong> [SUPUESTO: el paper no da el número de capas en 1D], L-BFGS, 150 épocas. Resultados en <code>results_1d_L3/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>params</th>
+<th>loss</th>
+<th>L2 rel</th>
+<th>L∞</th>
+<th>tiempo</th>
+<th>Paper (loss / L2 / L∞)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PINN</td>
+<td>7.851</td>
+<td>1,60e-6</td>
+<td>1,35e-3</td>
+<td>2,51e-3</td>
+<td>1 min</td>
+<td>8,95e-6 / 1,04e-3 / 1,90e-3</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN</td>
+<td>260</td>
+<td>1,52e-6</td>
+<td>8,56e-4</td>
+<td>1,82e-3</td>
+<td>52 min</td>
+<td>4,87e-6 / 9,72e-4 / 2,16e-3</td>
+</tr>
+<tr>
+<td>QNN-TE-QPINN</td>
+<td>108</td>
+<td>5,05e-6</td>
+<td>1,85e-3</td>
+<td>3,53e-3</td>
+<td>1,8 h</td>
+<td>1,34e-4 / 3,38e-3 / 6,46e-3</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Los errores L2 y L∞ coinciden con el paper dentro de un factor &lt; 2 en los tres modelos.</li>
+<li>Con la semilla 0, el ranking por L2 es el del paper: FNN-TE-QPINN &lt; PINN &lt; QNN-TE-QPINN (ver abajo: no se
+  mantiene con otras semillas).</li>
+<li>Nuestras pérdidas son menores (3–6× en PINN y FNN; 27× en QNN). Una posible causa es que el paper
+  no da varios detalles del entrenamiento (inicialización, capas, definición exacta de época).</li>
+</ul>
+<p><strong>Variabilidad entre semillas (0, 1 y 2).</strong> Misma configuración, cambiando solo la semilla (inicialización).
+Media ± desviación estándar muestral (n = 3), calculada con <code>seeds_1d_table.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>loss</th>
+<th>L2 rel</th>
+<th>L∞</th>
+<th>Paper L2 / L∞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PINN</td>
+<td>1,18e-6 ± 4,7e-7</td>
+<td>9,68e-4 ± 3,8e-4</td>
+<td>2,11e-3 ± 4,9e-4</td>
+<td>1,04e-3 / 1,90e-3</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN</td>
+<td>2,35e-6 ± 7,3e-7</td>
+<td>1,04e-3 ± 1,6e-4</td>
+<td>1,98e-3 ± 1,5e-4</td>
+<td>9,72e-4 / 2,16e-3</td>
+</tr>
+<tr>
+<td>QNN-TE-QPINN</td>
+<td>8,51e-6 ± 9,0e-6</td>
+<td>2,10e-3 ± 1,5e-3</td>
+<td>4,05e-3 ± 2,6e-3</td>
+<td>3,38e-3 / 6,46e-3</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Semilla</th>
+<th>L2 PINN</th>
+<th>L2 FNN</th>
+<th>L2 QNN</th>
+<th>Orden por L2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1,35e-3</td>
+<td>8,56e-4</td>
+<td>1,85e-3</td>
+<td>FNN &lt; PINN &lt; QNN</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5,86e-4</td>
+<td>1,09e-3</td>
+<td>7,19e-4</td>
+<td>PINN &lt; QNN &lt; FNN</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9,65e-4</td>
+<td>1,15e-3</td>
+<td>3,74e-3</td>
+<td>PINN &lt; FNN &lt; QNN</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Las medias de los tres modelos siguen dentro de un factor &lt; 2 del paper: el orden de magnitud se reproduce.</li>
+<li>El ranking del paper aparece solo en 1 de 3 semillas. PINN y FNN están empatados dentro de la dispersión.
+  QNN tiene la mayor varianza (L2 de 7,2e-4 a 3,7e-3) y es el peor en promedio.</li>
+<li>El paper reporta una sola corrida por modelo; con esta dispersión, diferencias de menos de ~2× entre
+  modelos no son concluyentes.</li>
+</ul>
+<p>Figuras: <a href="results_1d_L3/fig4_reference.png">referencia</a>, <a href="results_1d_L3/fig5_loss_error.png">pérdida y error</a>,
+<a href="results_1d_L3/fig6_inference.png">predicciones</a>.</p><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_1d_L3/fig4_reference.png"><figcaption>results_1d_L3/fig4_reference.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_1d_L3/fig5_loss_error.png"><figcaption>results_1d_L3/fig5_loss_error.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_1d_L3/fig6_inference.png"><figcaption>results_1d_L3/fig6_inference.png</figcaption></figure>
+<h2>2. Caso 2D</h2>
+<p>u_t = (2/π)(u_xx + u_yy) en [-1,1]² × [0, 0,1]; u0 gaussiana; u = 0 en los bordes. 4 qubits, 10 capas,
+L-BFGS, 150 épocas. Se corrió primero una <strong>versión reducida</strong> en CPU y después la <strong>grilla completa</strong> del paper,
+en GPU (Colab) y CPU.</p>
+<h3>2.1 Grilla reducida (25³ = 15.625 puntos)</h3>
+<p>Grilla de 25³ puntos en lugar de los 125.000 del paper, porque en esta CPU la configuración completa de
+los tres modelos tomaría ~5 días. Resultados en <code>results_2d_n25/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>params</th>
+<th>loss</th>
+<th>L2 rel</th>
+<th>L∞</th>
+<th>tiempo</th>
+<th>Paper (loss / L2 / L∞)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PINN</td>
+<td>7.901</td>
+<td>1,31e-4</td>
+<td>1,59e-2</td>
+<td>1,91e-2</td>
+<td>8 min</td>
+<td>3,97e-3 / 0,962 / 0,855</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN</td>
+<td>314</td>
+<td>1,42e-4</td>
+<td>2,35e-2</td>
+<td>6,10e-2</td>
+<td>4,3 h</td>
+<td>1,20e-4 / 0,710 / 0,534</td>
+</tr>
+<tr>
+<td>QNN-TE-QPINN</td>
+<td>240</td>
+<td>3,29e-2</td>
+<td>0,858</td>
+<td>0,952</td>
+<td>9,3 h</td>
+<td>1,63 / 0,860 / 0,591</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>PINN y FNN</strong> resuelven bien el problema (errores de 1e-2) y siguen mejorando en la época 150.</li>
+<li><strong>QNN</strong> se estanca desde la época ~20 en una solución casi constante (ver sección 3).</li>
+<li><strong>No se afirma replicación.</strong> El paper reporta L2 de 0,71–0,96 para los tres modelos, pero sus propios
+  mapas de error (Fig. 8) tienen máximos de 1e-3 a 6e-2, lo que no es compatible con un L2 relativo de ~0,9.</li>
+</ul>
+<p>Figuras: <a href="results_2d_n25/fig7_reference.png">referencia</a>, <a href="results_2d_n25/fig8_pinn.png">PINN</a>,
+<a href="results_2d_n25/fig8_fnn.png">FNN</a>, <a href="results_2d_n25/fig8_qnn.png">QNN</a>, <a href="results_2d_n25/fig_loss_2d.png">pérdidas</a>.</p><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_n25/fig7_reference.png"><figcaption>results_2d_n25/fig7_reference.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_n25/fig8_pinn.png"><figcaption>results_2d_n25/fig8_pinn.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_n25/fig8_fnn.png"><figcaption>results_2d_n25/fig8_fnn.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_n25/fig8_qnn.png"><figcaption>results_2d_n25/fig8_qnn.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_n25/fig_loss_2d.png"><figcaption>results_2d_n25/fig_loss_2d.png</figcaption></figure>
+<h3>2.2 Grilla completa (50³ = 125.000 puntos, como el paper)</h3>
+<p><strong>Preparación de la corrida completa en GPU (Colab, Tesla T4).</strong> Se corrigió un error que impedía usar
+CUDA: PennyLane creaba el estado inicial |0000⟩ en CPU. Ahora el estado inicial es un buffer del modelo
+que va al mismo dispositivo que los parámetros; en CPU la salida es idéntica a la anterior y los checkpoints
+viejos siguen cargando. En la GPU, el gradiente por bloques coincide con el completo (diferencia relativa ~2e-16)
+en los tres modelos. También se corrigió el retomar desde un checkpoint en GPU: el estado del generador
+aleatorio quedaba en la GPU y <code>torch.set_rng_state</code> lo exige en CPU (no afecta a las corridas en CPU).
+Tiempo por evaluación de pérdida + gradiente con los 125.000 puntos (bloques de 20.000):</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>s por evaluación</th>
+<th>estimado 150 épocas (20–25 evaluaciones por época)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PINN</td>
+<td>0,7</td>
+<td>35–45 min</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN</td>
+<td>5,6</td>
+<td>4,7–5,8 h</td>
+</tr>
+<tr>
+<td>QNN-TE-QPINN</td>
+<td>11,4</td>
+<td>9,5–12 h</td>
+</tr>
+</tbody>
+</table>
+<p>Estos estimados no son tiempos medidos de una corrida completa (PINN, la única que terminó entera en GPU, tardó 55 min). Colab gratuito corta las sesiones largas,
+así que las corridas usan <code>--resume</code> con checkpoints guardados en Google Drive.</p>
+<p><strong>Resultados.</strong> PINN se entrenó en la GPU T4; sus resultados y
+figuras están en Google Drive, <code>MyDrive/TE-QPINN_2d_full/</code>; su predicción y resumen se copiaron a
+<code>results_2d_full/</code> (copia original en <code>results_2d_full_pinn_drive/</code>). FNN se entrenó en
+la GPU hasta la época 86. Al agotarse la cuota gratuita de GPU de Colab, se continuó en la CPU de este
+equipo desde ese checkpoint (<code>results_2d_full/</code>, bloques de 2.000 y luego 5.000 puntos, 12–16 min por época; terminó las 150 épocas)
+[SUPUESTO: continuar en CPU una corrida empezada en GPU no cambia el resultado más allá del redondeo;
+ambas usan float64 y el checkpoint guarda pesos, estado de L-BFGS y RNG]. <strong>QNN con la grilla completa quedó
+parcial: 18 de 150 épocas.</strong> Se entrenó en la GPU T4 (bloques de 5.000 puntos en la época 1 y de 12.500
+después, ~6 min por época) hasta que Colab retiró la GPU por límite de uso. Faltarían ~13 h de GPU, y en
+CPU tomaría más de 70 h (extrapolación, no medido). El checkpoint de la época 18 está en Drive y se puede
+retomar con <code>--resume</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>params</th>
+<th>loss</th>
+<th>L2 rel</th>
+<th>L∞</th>
+<th>tiempo</th>
+<th>Reducida 25³ (sección 2.1; L2 / L∞)</th>
+<th>Paper (loss / L2 / L∞)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PINN</td>
+<td>7.901</td>
+<td>1,32e-4</td>
+<td>1,63e-2</td>
+<td>2,01e-2</td>
+<td>55 min</td>
+<td>1,59e-2 / 1,91e-2</td>
+<td>3,97e-3 / 0,962 / 0,855</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN</td>
+<td>314</td>
+<td>2,91e-4</td>
+<td>3,48e-2</td>
+<td>9,15e-2</td>
+<td>~19 h (GPU + CPU)</td>
+<td>2,35e-2 / 6,10e-2</td>
+<td>1,20e-4 / 0,710 / 0,534</td>
+</tr>
+<tr>
+<td>QNN-TE-QPINN (parcial, época 18 de 150)</td>
+<td>240</td>
+<td>3,42e-2</td>
+<td>no evaluado</td>
+<td>no evaluado</td>
+<td>~2 h</td>
+<td>0,858 / 0,952</td>
+<td>1,63 / 0,860 / 0,591</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>QNN parcial:</strong> en la época 18 la pérdida es 3,42e-2 (PDE 6,4e-4, BC 1,3e-3, IC 3,23e-2) y casi no
+  cambia desde la época 10 (3,47e-2). Es el mismo estancamiento de la grilla reducida (pérdida final 3,29e-2,
+  IC 3,1e-2): la solución casi constante de la sección 3. No hay métricas L2/L∞ porque la corrida no terminó.
+  Es un resultado parcial y no se compara como métrica final.</p>
+</li>
+<li>
+<p>Con la grilla completa, PINN da prácticamente lo mismo que con la reducida (L2 1,63e-2 frente a 1,59e-2):
+  el tamaño de la grilla no explica la diferencia con el paper.</p>
+</li>
+<li><strong>PINN sigue sin replicar el paper:</strong> nuestra pérdida es 30× menor y el error L2 es ~60× menor que los que reporta.</li>
+<li><strong>FNN con la grilla completa</strong> queda peor que con la reducida (L2 3,48e-2 frente a 2,35e-2; pérdida
+  2,91e-4 frente a 1,42e-4) y peor que PINN, al revés que en el paper (FNN 0,710 &lt; PINN 0,962). Su error
+  máximo (9,1e-2) está en t = 0, en el pico de la gaussiana; en t = 0,1 se concentra en los bordes y = ±1.
+  Con 150 épocas de L-BFGS y 125.000 puntos la pérdida aún baja (3,98e-4 en la época 119, 2,91e-4 en la 150):
+  no ha convergido. Aun así, su L2 es ~20× menor y su L∞ ~6× menor que los del paper: tampoco replica.</li>
+<li>La pérdida de PINN sigue bajando en la época 150 (no ha convergido). El error máximo está en t = 0 (2,0e-2,
+  cerca del pico de la gaussiana) y en t = 0,1 (1,2e-2, cerca de los bordes).</li>
+</ul>
+<p>Figuras (grilla completa): <a href="results_2d_full/fig7_reference.png">referencia</a>, <a href="results_2d_full/fig8_pinn.png">PINN</a>,
+<a href="results_2d_full/fig8_fnn.png">FNN</a>, <a href="results_2d_full/fig_loss_2d.png">pérdidas</a>.</p><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_full/fig7_reference.png"><figcaption>results_2d_full/fig7_reference.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_full/fig8_pinn.png"><figcaption>results_2d_full/fig8_pinn.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_full/fig8_fnn.png"><figcaption>results_2d_full/fig8_fnn.png</figcaption></figure><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_2d_full/fig_loss_2d.png"><figcaption>results_2d_full/fig_loss_2d.png</figcaption></figure>
+<h2>3. Diagnóstico del estancamiento de QNN en 2D</h2>
+<p>Con <code>diag_qnn_2d.py</code> (13 min en CPU, resultados en <code>diag_qnn_2d/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Resultado</th>
+<th>Lectura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué predice en t = 0</td>
+<td>entre 0,030 y 0,048 (u0 va de 0 a 1)</td>
+<td>solución casi constante</td>
+</tr>
+<tr>
+<td>Pérdida IC del modelo</td>
+<td>3,11e-2, frente a 3,10e-2 de la mejor constante</td>
+<td>es la mejor constante</td>
+</tr>
+<tr>
+<td>Ajustar solo la IC (50 épocas)</td>
+<td>pérdida 1,6e-7, L2 rel 2,1e-3</td>
+<td>el circuito <strong>sí</strong> puede representar u0, mejor que FNN (9,5e-7)</td>
+</tr>
+<tr>
+<td>Varianza de gradientes al inicio</td>
+<td>1e-3 a 2e-3 (4 qubits); 2e-4 (6 qubits)</td>
+<td>no hay meseta de gradientes con 4 qubits</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Primera hipótesis (descartada en la sección 4):</strong> el problema no es de expresividad ni de gradientes, sino de la optimización
+conjunta. Una constante pequeña cumple casi exactamente la PDE y los bordes, y L-BFGS queda atrapado en
+ese mínimo trivial (una falla conocida de las PINN). Que nuestro L2 de QNN coincida con el del paper sugiere
+que el QNN del paper cayó en el mismo mínimo; no se puede confirmar con lo publicado.</p>
+<h2>4. Pruebas para escapar del mínimo trivial</h2>
+<p>Con <code>exp_qnn_2d.py</code> (grilla 15³ = 3.375 puntos, 30 épocas, misma arquitectura y semilla; ~25 min cada una;
+resultados en <code>exp_qnn_2d/</code>). Son pruebas propias, no del paper. Pérdida evaluada con λ = 1 para poder comparar.</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>loss (λ=1)</th>
+<th>PDE</th>
+<th>BC</th>
+<th>IC</th>
+<th>L2 rel</th>
+<th>L∞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base (λ_ic = 1, como el paper)</td>
+<td>3,12e-2</td>
+<td>6,3e-4</td>
+<td>1,1e-3</td>
+<td>2,95e-2</td>
+<td>0,860</td>
+<td>0,954</td>
+</tr>
+<tr>
+<td>lamic (λ_ic = 10)</td>
+<td>5,30e-2</td>
+<td>2,8e-2</td>
+<td>1,7e-3</td>
+<td>2,31e-2</td>
+<td>0,679</td>
+<td>0,866</td>
+</tr>
+<tr>
+<td>pretrain (50 épocas solo IC, luego conjunto)</td>
+<td>3,13e-2</td>
+<td>5,2e-4</td>
+<td>1,1e-3</td>
+<td>2,98e-2</td>
+<td>0,867</td>
+<td>0,956</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>base</strong> reproduce el estancamiento de la corrida grande (L2 0,860 frente a 0,858): el fenómeno no depende del tamaño de la grilla.</li>
+<li><strong>lamic</strong> mejora algo el L2 (0,68), pero a costa de violar la PDE (residuo 2,8e-2, 45× peor). No resuelve el problema.</li>
+<li><strong>pretrain</strong> es la prueba más reveladora. Tras el preentrenamiento, la IC queda ajustada casi perfectamente (1,4e-7).
+  Pero en la <strong>primera</strong> época del entrenamiento conjunto la IC salta a 2,95e-2 y el modelo vuelve a la solución plana.</li>
+<li><strong>Lectura actualizada (hipótesis):</strong> QNN sí representa u0 en t = 0, pero no parece capaz de representar
+  la <strong>evolución en el tiempo</strong> de la gaussiana. En el embedding cuántico, t entra en un solo qubit
+  (qubit k codifica la entrada k mod 3, que es un supuesto nuestro) mediante RY(π·t'), lo que da una
+  dependencia temporal muy pobre. Ante una solución inicial que no puede evolucionar de forma
+  consistente con la PDE, el optimizador prefiere la constante. El FNN-TE-QPINN no tiene esta
+  limitación, porque su red clásica mezcla x, y y t antes del circuito.</li>
+<li><strong>Confirmación: ajuste supervisado de la solución RK45 completa</strong> u(x,y,t), sin PDE
+  (<code>diag_qnn_2d.py --test solfit</code>, 2.475 puntos de entrenamiento, 60 épocas L-BFGS; evaluación en 67.626 puntos):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>params</th>
+<th>loss</th>
+<th>L2 rel</th>
+<th>L2 en t = 0</th>
+<th>L2 en t = 0,05</th>
+<th>L2 en t = 0,1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QNN (10 capas de embedding)</td>
+<td>240</td>
+<td>6,7e-4</td>
+<td>0,145</td>
+<td>0,324</td>
+<td>0,030</td>
+<td>0,584</td>
+</tr>
+<tr>
+<td>QNN (2 capas de embedding)</td>
+<td>144</td>
+<td>7,7e-4</td>
+<td>0,171</td>
+<td>0,343</td>
+<td>0,053</td>
+<td>0,558</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN (control)</td>
+<td>314</td>
+<td>2,4e-6</td>
+<td>0,011</td>
+<td>0,016</td>
+<td>0,008</td>
+<td>0,017</td>
+</tr>
+</tbody>
+</table>
+<p>Aun copiando directamente la solución, QNN queda con una pérdida ~280× mayor que FNN. Su error es
+  bajo a mitad del intervalo y alto en los extremos (t = 0 y t = 0,1). Es decir, ajusta algo parecido a un
+  promedio en el tiempo y no logra que la gaussiana cambie con t. El mismo circuito sí ajusta u0 por sí
+  solo (pérdida 1,6e-7), así que el límite está en la <strong>dependencia temporal</strong> del embedding QNN.
+- <strong>Conclusión:</strong> con el embedding QNN tal como lo implementamos (t en un solo qubit vía RY(π·t')
+  [SUPUESTO]), QNN-TE-QPINN no puede representar la solución 2D. Ante eso, el entrenamiento PINN cae
+  en la solución casi constante. Esto explica el L2 ≈ 0,86, que coincide con el del paper. Lo que no
+  se puede saber es si el paper usó la misma codificación; no la especifica.</p>
+<h3>4.1 Otras codificaciones de (x, y, t) en el embedding QNN [EXPERIMENTO, no es del paper]</h3>
+<p>Opción <code>--qnn_encoding</code> en <code>03_models_2d.py</code>. La opción por defecto (<code>mod3</code>) da exactamente la misma salida que antes.
+Ajuste supervisado de la solución completa (mismo protocolo que arriba; resultados en <code>diag_qnn_2d_enc/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Codificación</th>
+<th>Descripción</th>
+<th>L2 rel</th>
+<th>L2 t=0</th>
+<th>L2 t=0,05</th>
+<th>L2 t=0,1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mod3</code> (por defecto)</td>
+<td>qubit k ← entrada k mod 3, una vez</td>
+<td>0,145</td>
+<td>0,324</td>
+<td>0,030</td>
+<td>0,584</td>
+</tr>
+<tr>
+<td><code>t2</code></td>
+<td>x, y en qubits 0 y 1; t en los otros dos</td>
+<td>0,138</td>
+<td>0,316</td>
+<td>0,012</td>
+<td>0,598</td>
+</tr>
+<tr>
+<td><code>reupload</code></td>
+<td><code>mod3</code> repetida antes de cada capa</td>
+<td>0,386</td>
+<td>0,366</td>
+<td>0,421</td>
+<td>0,701</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>cada qubit recibe RY(πx) RZ(πy) RX(πt)</td>
+<td>0,869</td>
+<td>0,906</td>
+<td>0,904</td>
+<td>0,739</td>
+</tr>
+<tr>
+<td><code>reupload_full</code></td>
+<td><code>full</code> repetida antes de cada capa</td>
+<td>0,910</td>
+<td>0,860</td>
+<td>1,04</td>
+<td>0,961</td>
+</tr>
+<tr>
+<td>FNN-TE-QPINN (control)</td>
+<td></td>
+<td>0,011</td>
+<td>0,016</td>
+<td>0,008</td>
+<td>0,017</td>
+</tr>
+</tbody>
+</table>
+<p>Entrenamiento PINN con <code>t2</code> (grilla 15³, 30 épocas): L2 0,860, igual que <code>mod3</code>. Se estanca en la misma
+solución casi constante.</p>
+<p><strong>Conclusión revisada:</strong> no basta con dar más qubits o más cargas a t. Con 4 qubits, el embedding cuántico
+no logra representar a la vez la forma de la gaussiana y su evolución en el tiempo (en ninguna de las
+5 codificaciones probadas). El circuito variacional no es el límite, porque con el embedding FNN sí lo
+logra. Por tanto, el cuello de botella es el embedding QNN. El resultado de QNN en 2D, tanto el nuestro
+como, probablemente, el del paper, refleja esta limitación y no un problema de entrenamiento que se
+arregle con pesos o preentrenamiento.</p>
+<h2>5. Extensión: inferencia 1D en Qiskit [EXTENSIÓN, no está en el paper]</h2>
+<p>El paper solo simula los circuitos de forma exacta y sin ruido. Esta extensión toma los modelos 1D ya
+entrenados y estudia qué pasaría al ejecutarlos en un computador cuántico: con un número finito de
+mediciones (shots), con el ruido de equipos IBM reales (simulado a partir de sus calibraciones) y con
+técnicas estándar de mitigación de errores.</p>
+<h3>5.1 Reconstrucción, validación e inferencia con shots</h3>
+<p>Script <code>qiskit_1d.py</code>; resultados en <code>results_qiskit_1d/</code>. Usa los modelos 1D ya entrenados
+(<code>results_1d_L3/</code>, 6 qubits, 3 capas); el entrenamiento sigue en PennyLane/torch.
+- <strong>Reconstrucción:</strong> en FNN-TE-QPINN, la red clásica (torch) calcula los ángulos y Qiskit corre el VQC.
+  En QNN-TE-QPINN, Qiskit corre los dos circuitos, y los ⟨Z_k⟩ del embedding pasan como ángulos π·⟨Z_k⟩.
+- <strong>Validación con <code>Statevector</code>:</strong> la diferencia máxima con PennyLane es 1,1e-15 (FNN) y 1,6e-15 (QNN)
+  en 861 puntos (21 tiempos × 41 x). El circuito reconstruido es el mismo (compuertas, orden, cadena de CNOT).
+- <strong>Inferencia con shots en <code>AerSimulator</code></strong> (sin ruido de hardware). ⟨Z⊗…⊗Z⟩ se estima con la paridad de
+  los bits medidos. En QNN, los ⟨Z_k⟩ del embedding también se estiman con shots. Media ± desviación en 3 repeticiones:</p>
+<table>
+<thead>
+<tr>
+<th>Shots por circuito</th>
+<th>FNN: L2 rel</th>
+<th>FNN: L∞</th>
+<th>QNN: L2 rel</th>
+<th>QNN: L∞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exacto (Statevector)</td>
+<td>8,6e-4</td>
+<td>1,8e-3</td>
+<td>1,9e-3</td>
+<td>3,4e-3</td>
+</tr>
+<tr>
+<td>100</td>
+<td>1,04e-1 ± 3e-3</td>
+<td>0,29</td>
+<td>2,60e-1 ± 8e-3</td>
+<td>0,87</td>
+</tr>
+<tr>
+<td>1.000</td>
+<td>3,29e-2 ± 6e-4</td>
+<td>0,085</td>
+<td>7,66e-2 ± 2e-3</td>
+<td>0,26</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>1,06e-2 ± 3e-4</td>
+<td>0,030</td>
+<td>2,39e-2 ± 7e-4</td>
+<td>0,072</td>
+</tr>
+<tr>
+<td>100.000</td>
+<td>3,45e-3 ± 6e-5</td>
+<td>0,0089</td>
+<td>8,03e-3 ± 3e-4</td>
+<td>0,025</td>
+</tr>
+<tr>
+<td>1.000.000</td>
+<td>1,38e-3 ± 3e-5</td>
+<td>0,0030</td>
+<td>3,05e-3 ± 6e-5</td>
+<td>0,0078</td>
+</tr>
+</tbody>
+</table>
+<p>Figura: <a href="results_qiskit_1d/fig_shots.png">error frente a shots</a>.</p><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_qiskit_1d/fig_shots.png"><figcaption>results_qiskit_1d/fig_shots.png</figcaption></figure>
+<ul>
+<li>El error escala como <strong>1/√shots</strong>: se divide por ~3,2 cada vez que los shots se multiplican por 10.</li>
+<li>El error debido solo al muestreo (frente a la predicción exacta) iguala al error del modelo hacia
+  <strong>~1,5 millones de shots por punto</strong>, tanto en FNN como en QNN. Por debajo de eso, el muestreo domina.</li>
+<li><strong>QNN se degrada ~2,3× más que FNN</strong> con los mismos shots, porque el ruido entra dos veces (embedding y VQC)
+  y el del embedding se amplifica por π al convertirse en ángulo. Con pocos shots su L∞ llega a 0,87.</li>
+<li><strong>Implicación práctica:</strong> en un equipo real, alcanzar la precisión que reporta el paper (L2 ~1e-3) exigiría
+  del orden de 10⁶ shots por punto de evaluación, sin contar el ruido del hardware. La ventaja en
+  número de parámetros de los modelos cuánticos tiene ese costo en mediciones.</li>
+</ul>
+<h3>5.2 Ruido de hardware simulado (equipos IBM)</h3>
+<p><code>qiskit_1d.py --backend FakeTorino|FakeBrisbane</code>; resultados en <code>results_qiskit_1d/summary_noise.json</code>.
+Usa <code>AerSimulator.from_backend</code> con la calibración guardada de dos equipos IBM (<code>qiskit-ibm-runtime</code>):
+Torino (Heron, compuerta CZ) y Brisbane (Eagle, compuerta ECR). Incluye errores de compuertas, T1/T2 y
+lectura, y se simula con matriz densidad. No es hardware real: las calibraciones son una foto fija.
+Tras transpilar, cada circuito tiene 15 compuertas de dos qubits y profundidad 59 (Torino) o 66 (Brisbane),
+sin SWAPs, porque la cadena de CNOT cabe en una línea de qubits físicos. 861 puntos, 2 repeticiones.</p>
+<table>
+<thead>
+<tr>
+<th>Equipo</th>
+<th>Modelo</th>
+<th>L2 rel (1.000 shots)</th>
+<th>L2 rel (100.000 shots)</th>
+<th>factor f</th>
+<th>L2 tras dividir por f (100.000 shots)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ideal</td>
+<td>FNN</td>
+<td>3,3e-2</td>
+<td>3,4e-3</td>
+<td>1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Torino</td>
+<td>FNN</td>
+<td>0,264</td>
+<td>0,263</td>
+<td>0,737</td>
+<td>6,0e-3</td>
+</tr>
+<tr>
+<td>Brisbane</td>
+<td>FNN</td>
+<td>0,217</td>
+<td>0,214</td>
+<td>0,787</td>
+<td>1,2e-2</td>
+</tr>
+<tr>
+<td>ideal</td>
+<td>QNN</td>
+<td>7,7e-2</td>
+<td>8,0e-3</td>
+<td>1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Torino</td>
+<td>QNN</td>
+<td>0,296</td>
+<td>0,281</td>
+<td>0,720</td>
+<td>1,5e-2</td>
+</tr>
+<tr>
+<td>Brisbane</td>
+<td>QNN</td>
+<td>0,281</td>
+<td>0,268</td>
+<td>0,733</td>
+<td>2,1e-2</td>
+</tr>
+</tbody>
+</table>
+<p>Figura: <a href="results_qiskit_1d/fig_noise.png">ideal frente a ruido</a>.</p><figure><img src="file:///home/simon/Escritorio/Proyecto%20cuantica/results_qiskit_1d/fig_noise.png"><figcaption>results_qiskit_1d/fig_noise.png</figcaption></figure>
+<ul>
+<li><strong>El ruido domina:</strong> el error sube de ~1e-3 a <strong>21–30 %</strong>, y <strong>no baja con más shots</strong>. Es un sesgo, no ruido estadístico.</li>
+<li><strong>Su forma principal es una contracción global:</strong> u_ruido ≈ f·u con f ≈ 0,72–0,79. Tiene sentido, porque la
+  salida es la paridad de los 6 qubits, y un error en cualquiera de ellos (compuertas, decoherencia o lectura)
+  la contamina.</li>
+<li><strong>Dividir por f</strong> reduce el error a 0,6–2 % con 100.000 shots, pero no llega al nivel ideal: queda una
+  distorsión que no es solo un factor. <strong>Ojo:</strong> aquí f se ajustó usando la predicción exacta, así que es una
+  cota optimista. En la práctica habría que estimarlo, por ejemplo con mitigación de errores de lectura o
+  extrapolación a ruido cero.</li>
+<li><strong>QNN sufre más</strong> que FNN también con ruido, porque tiene dos circuitos ruidosos en serie.</li>
+<li>En esta foto de calibración, Brisbane da menos error que Torino para FNN. Depende de los qubits físicos
+  elegidos al transpilar y no permite concluir cuál equipo es mejor en general.</li>
+</ul>
+<h3>5.3 Mitigación de errores (FakeTorino y FakeBrisbane)</h3>
+<p><code>mitigation_1d.py</code>; resultados en <code>results_qiskit_1d/summary_mitigation.json</code>. Nada usa la solución exacta:
+todo se estima con circuitos adicionales, como en un equipo real.
+- <strong>REM (corrección de lectura):</strong> se miden |000000⟩ y |111111⟩ en los mismos qubits físicos para estimar
+  la matriz de confusión de cada qubit (error de lectura entre 0,5 % y 5,3 % en Torino), y se invierte sobre
+  la distribución medida. Verificado con una distribución sintética (error 1e-17).
+- <strong>ZNE (extrapolación a ruido cero):</strong> plegado global U(U†U)^k con λ = 1, 3, 5 (15, 45 y 75 compuertas de dos
+  qubits). Sin ruido, los tres circuitos dan el mismo resultado (verificado). Se extrapola a λ = 0 con una
+  recta (lineal) o con la parábola por los 3 puntos (Richardson), siempre junto con REM.
+- En QNN se mitigan también los ⟨Z_k⟩ del embedding antes de pasarlos al VQC.</p>
+<p>861 puntos, 100.000 shots por circuito, 1 repetición:</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>FNN: L2 rel</th>
+<th>FNN: L∞</th>
+<th>QNN: L2 rel</th>
+<th>QNN: L∞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ideal sin ruido (100.000 shots)</td>
+<td>3,4e-3</td>
+<td>8,9e-3</td>
+<td>8,0e-3</td>
+<td>2,5e-2</td>
+</tr>
+<tr>
+<td>sin mitigar</td>
+<td>0,266</td>
+<td>0,271</td>
+<td>0,287</td>
+<td>0,295</td>
+</tr>
+<tr>
+<td>REM</td>
+<td>0,076</td>
+<td>0,081</td>
+<td>0,097</td>
+<td>0,109</td>
+</tr>
+<tr>
+<td>REM + ZNE lineal</td>
+<td>0,018</td>
+<td>0,027</td>
+<td>0,029</td>
+<td>0,039</td>
+</tr>
+<tr>
+<td>REM + ZNE Richardson</td>
+<td><strong>0,012</strong></td>
+<td>0,030</td>
+<td><strong>0,020</strong></td>
+<td>0,066</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>La mitigación reduce el error <strong>~23× en FNN</strong> (26,6 % → 1,2 %) y <strong>~14× en QNN</strong> (28,7 % → 2,0 %).</li>
+<li><strong>REM</strong> corrige la mayor parte de la contracción (factor f de 0,73 a 0,92), y <strong>ZNE</strong> corrige el resto,
+  que viene de las compuertas y la decoherencia (f ≈ 1,00 con Richardson).</li>
+<li><strong>Richardson</strong> da menor L2, pero mayor L∞ que la extrapolación lineal: corrige mejor el sesgo promedio,
+  aunque amplifica el ruido de muestreo en algunos puntos. Con 10.000 shots, en una prueba de 66 puntos,
+  ganaba la lineal.</li>
+<li>Aun mitigado, el error queda <strong>3–4× por encima del caso ideal</strong> y lejos del ~1e-3 del modelo exacto. El costo
+  también crece: ZNE multiplica por ~9 las compuertas ejecutadas (1 + 3 + 5) y QNN necesita mitigar dos circuitos.</li>
+</ul>
+<p><strong>Brisbane</strong> (Eagle, ECR; error de lectura entre 0,6 % y 1,6 %), mismo protocolo:</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>FNN: L2 rel</th>
+<th>FNN: L∞</th>
+<th>QNN: L2 rel</th>
+<th>QNN: L∞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sin mitigar</td>
+<td>0,223</td>
+<td>0,229</td>
+<td>0,279</td>
+<td>0,291</td>
+</tr>
+<tr>
+<td>REM</td>
+<td>0,107</td>
+<td>0,114</td>
+<td>0,170</td>
+<td>0,184</td>
+</tr>
+<tr>
+<td>REM + ZNE lineal</td>
+<td>0,037</td>
+<td>0,045</td>
+<td>0,075</td>
+<td>0,090</td>
+</tr>
+<tr>
+<td>REM + ZNE Richardson</td>
+<td><strong>0,015</strong></td>
+<td>0,029</td>
+<td><strong>0,025</strong></td>
+<td>0,070</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Brisbane parte con menos error que Torino, pero se recupera menos con cada paso. Su error de lectura es
+  menor, así que REM aporta menos, y le pesa más el ruido de compuertas y decoherencia: tras REM, el factor
+  f es 0,89 (FNN) y 0,83 (QNN), frente a 0,92 y 0,90 en Torino.</li>
+<li>En Brisbane la extrapolación lineal se queda corta (f 0,93–0,96), y <strong>Richardson es claramente la mejor</strong>.</li>
+<li>Con Richardson, los dos equipos terminan en un nivel parecido: <strong>1,2–1,5 % en FNN y 2,0–2,5 % en QNN</strong>.
+  QNN queda siempre ~1,7× peor que FNN.</li>
+<li>Es una sola repetición por equipo; las diferencias pequeñas entre equipos no son concluyentes.</li>
+</ul>
+<h2>6. Inconsistencias del paper</h2>
+<ol>
+<li><strong>Parámetros 2D</strong>: reporta 271 / 8.114 / 96; con la arquitectura descrita salen 7.901 / 314 / 240
+   (271 corresponde exactamente a una MLP 3→10→10→10→1).</li>
+<li><strong>Métricas 2D</strong>: L2 de 0,71–0,96 incompatibles con los mapas de error de la Fig. 8.</li>
+<li><strong>Fig. 8 en t = 0,485</strong>, fuera del dominio t ∈ [0, 0,1].</li>
+<li><strong>1D</strong>: el "max abs error" del texto (4,5e-7…) es en realidad el MSE.</li>
+</ol>
+<h2>7. Supuestos propios [SUPUESTO]</h2>
+<ul>
+<li>1D: 3 capas en el circuito; x en qubits pares y t en impares en el embedding QNN.</li>
+<li>2D: entradas normalizadas a [-1,1]³; qubit k codifica la entrada k mod 3 en el embedding QNN;
+  σ² = 0,05 en la gaussiana (ajustado a los picos de la Fig. 7).</li>
+<li>Ambos: pérdida = MSE por conjunto con λ = 1; época = un paso de L-BFGS con max_iter = 20;
+  inicialización θ ~ 0,1·N(0,1).</li>
+<li>2D completo: FNN-TE-QPINN empezó en GPU y terminó en CPU desde el mismo checkpoint (sección 2.2).
+  El tamaño de bloque cambió entre corridas (20.000, 5.000, 2.000 y 12.500 puntos). Solo cambia cómo se
+  reparte el cálculo: el gradiente por bloques coincide con el completo (~2e-16).</li>
+</ul>
+<h2>8. Reproducir los resultados</h2>
+<p>Entorno: <code>~/Descargas/.venv</code> (Python 3.14; torch 2.15 CPU, PennyLane 0.45.1, Qiskit 2.6.3, Qiskit Aer 0.18.4,
+qiskit-ibm-runtime 0.52.1). Tiempos medidos en este equipo (CPU de 8 hilos lógicos, de los que torch usa 4 por defecto; 7,7 GB de RAM).</p>
+<table>
+<thead>
+<tr>
+<th>Resultado</th>
+<th>Comando</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1D (sección 1)</td>
+<td><code>python te_qpinn_1d.py --model all --layers 3 --epochs 150 --out results_1d_L3</code> y <code>python plot_1d.py --dir results_1d_L3</code></td>
+<td>~2,7 h</td>
+</tr>
+<tr>
+<td>2D reducido (sección 2.1)</td>
+<td><code>python 03_models_2d.py --model all --n_grid 25 --chunk 2000 --epochs 150 --out results_2d_n25</code> y <code>python plot_2d.py --dir results_2d_n25</code></td>
+<td>~14 h</td>
+</tr>
+<tr>
+<td>2D completo</td>
+<td>notebook <a href="TE_QPINN_2D_colab.ipynb">TE_QPINN_2D_colab.ipynb</a> en Colab con GPU</td>
+<td>ver sección 2.2</td>
+</tr>
+<tr>
+<td>2D completo, FNN en CPU</td>
+<td><code>python 03_models_2d.py --model fnn --chunk 5000 --threads 8 --resume --out results_2d_full</code> y <code>python plot_2d.py --dir results_2d_full</code></td>
+<td>12–16 min por época</td>
+</tr>
+<tr>
+<td>Semillas 1D</td>
+<td><code>run_seeds_1d.sh</code> (PINN y FNN, semillas 1 y 2 en paralelo) y <code>run_qnn_seeds_1d.sh</code> (QNN, en secuencia: en paralelo superó 6,5 GB de RAM); tabla con <code>python seeds_1d_table.py</code></td>
+<td>~2 h + ~4,5 h</td>
+</tr>
+<tr>
+<td>Diagnóstico QNN (sección 3)</td>
+<td><code>python diag_qnn_2d.py --test all</code> y <code>--test solfit</code></td>
+<td>~13 min + ~13 min</td>
+</tr>
+<tr>
+<td>Pruebas de escape (sección 4)</td>
+<td><code>python exp_qnn_2d.py --variant base lamic pretrain</code></td>
+<td>~75 min</td>
+</tr>
+<tr>
+<td>Codificaciones (sección 4.1)</td>
+<td><code>python diag_qnn_2d.py --test solfit --configs qnn:4:10:10:t2 …</code></td>
+<td>~30 min</td>
+</tr>
+<tr>
+<td>Qiskit con shots (5.1)</td>
+<td><code>python qiskit_1d.py --shots 100 1000 10000 100000 1000000 --repeats 3</code></td>
+<td>~45 min</td>
+</tr>
+<tr>
+<td>Ruido IBM (5.2)</td>
+<td><code>python qiskit_1d.py --backend FakeTorino --shots 1000 10000 100000 --repeats 2</code> (y FakeBrisbane)</td>
+<td>~15 min por equipo</td>
+</tr>
+<tr>
+<td>Mitigación (5.3)</td>
+<td><code>python mitigation_1d.py --backend FakeTorino --shots 100000</code> (y FakeBrisbane)</td>
+<td>~30–40 min por equipo</td>
+</tr>
+</tbody>
+</table>
+<p>Los checkpoints guardan el estado completo (pesos, L-BFGS, RNG), y <code>--resume</code> continúa exactamente donde
+quedó una corrida.</p>
+<h2>9. Próximos pasos</h2>
+<ol>
+<li>Terminar QNN-TE-QPINN con la grilla 2D completa desde el checkpoint de la época 18, si se dispone de GPU
+   (~13 h en una T4).</li>
+<li>Semillas: el caso 1D tiene 3 semillas (sección 1); en 2D sigue habiendo una sola semilla.</li>
+<li>Extensión Qiskit: varias repeticiones de la mitigación, o correr unos pocos puntos en hardware real de
+   IBM (requiere cuenta de IBM Quantum).</li>
+<li>Si se quiere seguir con QNN: más qubits en el embedding (6–8) o más épocas para las variantes con
+   recarga de datos, que podrían estar sub-entrenadas en 60 épocas [EXPERIMENTO].</li>
+</ol></body></html>

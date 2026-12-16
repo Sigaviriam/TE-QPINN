@@ -1,0 +1,89 @@
+{
+ "qnn:4:10:10": {
+  "theta_var": {
+   "mean_var_over_seeds": 0.001592863741445647,
+   "mean_abs": 0.023409608326797754
+  },
+  "theta_emb": {
+   "mean_var_over_seeds": 0.0012026340678660309,
+   "mean_abs": 0.02202248360097776
+  }
+ },
+ "qnn:4:10:2": {
+  "theta_var": {
+   "mean_var_over_seeds": 0.0025231713950597825,
+   "mean_abs": 0.02819694869370919
+  },
+  "theta_emb": {
+   "mean_var_over_seeds": 0.0012764103249243545,
+   "mean_abs": 0.018113268908375644
+  }
+ },
+ "qnn:4:2:2": {
+  "theta_var": {
+   "mean_var_over_seeds": 0.0009186117442487474,
+   "mean_abs": 0.015490138768236902
+  },
+  "theta_emb": {
+   "mean_var_over_seeds": 0.0022803551669865452,
+   "mean_abs": 0.02454621160117678
+  }
+ },
+ "qnn:6:10:10": {
+  "theta_var": {
+   "mean_var_over_seeds": 0.000234557770395696,
+   "mean_abs": 0.008708517738595068
+  },
+  "theta_emb": {
+   "mean_var_over_seeds": 0.0001792069595801843,
+   "mean_abs": 0.007151783607852786
+  }
+ },
+ "fnn:4:10:0": {
+  "theta_var": {
+   "mean_var_over_seeds": 0.01897673972813358,
+   "mean_abs": 0.07128705251282276
+  },
+  "emb.0.weight": {
+   "mean_var_over_seeds": 0.0035242082566363264,
+   "mean_abs": 0.034818402908583054
+  },
+  "emb.0.bias": {
+   "mean_var_over_seeds": 0.00914142682640148,
+   "mean_abs": 0.0696888645122767
+  },
+  "emb.2.weight": {
+   "mean_var_over_seeds": 0.008966329180188646,
+   "mean_abs": 0.06681564392439733
+  },
+  "emb.2.bias": {
+   "mean_var_over_seeds": 0.058804866628656485,
+   "mean_abs": 0.19017144151889695
+  },
+  "emb.4.weight": {
+   "mean_var_over_seeds": 0.02644232719082144,
+   "mean_abs": 0.09078516088441856
+  },
+  "emb.4.bias": {
+   "mean_var_over_seeds": 0.4958865331609956,
+   "mean_abs": 0.433633405356623
+  }
+ },
+ "_args": {
+  "test": "all",
+  "ckpt": "results_2d_n25/qnn.pt",
+  "configs": [
+   "qnn:4:10:10",
+   "qnn:4:10:2",
+   "qnn:4:2:2",
+   "qnn:6:10:10",
+   "fnn:4:10:0"
+  ],
+  "seeds": 20,
+  "epochs": 50,
+  "n_ic": 25,
+  "seed": 0,
+  "threads": 4,
+  "out": "diag_qnn_2d"
+ }
+}

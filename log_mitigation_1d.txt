@@ -1,0 +1,15 @@
+evaluación: 861 puntos; backend FakeTorino; shots 100000
+fake_torino/fnn: qubits físicos [73, 82, 81, 80, 92, 99]; circuitos {"vqc_lambda1": {"depth": 78, "two_qubit_gates": 15}, "vqc_lambda3": {"depth": 232, "two_qubit_gates": 45}, "vqc_lambda5": {"depth": 386, "two_qubit_gates": 75}}
+  lectura p(1|0) [0.0102, 0.0533, 0.0052, 0.0229, 0.0093, 0.0096]  p(0|1) [0.011, 0.054, 0.0053, 0.0237, 0.0096, 0.0101]
+  raw       L2 2.662e-01  Linf 2.705e-01  factor f 0.7342
+  rem       L2 7.575e-02  Linf 8.105e-02  factor f 0.9250
+  zne_lin   L2 1.767e-02  Linf 2.676e-02  factor f 0.9840
+  zne_rich  L2 1.176e-02  Linf 3.014e-02  factor f 0.9998
+  [495.5s]
+fake_torino/qnn: qubits físicos [73, 82, 81, 80, 92, 99]; circuitos {"vqc_lambda1": {"depth": 78, "two_qubit_gates": 15}, "vqc_lambda3": {"depth": 232, "two_qubit_gates": 45}, "vqc_lambda5": {"depth": 386, "two_qubit_gates": 75}, "emb_lambda1": {"depth": 78, "two_qubit_gates": 15}, "emb_lambda3": {"depth": 232, "two_qubit_gates": 45}, "emb_lambda5": {"depth": 386, "two_qubit_gates": 75}}
+  lectura p(1|0) [0.0102, 0.0533, 0.0052, 0.0229, 0.0093, 0.0096]  p(0|1) [0.011, 0.054, 0.0053, 0.0237, 0.0096, 0.0101]
+  raw       L2 2.871e-01  Linf 2.952e-01  factor f 0.7133
+  rem       L2 9.748e-02  Linf 1.094e-01  factor f 0.9037
+  zne_lin   L2 2.905e-02  Linf 3.899e-02  factor f 0.9734
+  zne_rich  L2 2.042e-02  Linf 6.593e-02  factor f 0.9980
+  [1376.9s]

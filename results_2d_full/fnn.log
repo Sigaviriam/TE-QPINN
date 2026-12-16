@@ -1,0 +1,107 @@
+device=cpu threads=8 args={'model': 'fnn', 'epochs': 150, 'max_iter': 20, 'qubits': 4, 'layers': 10, 'emb_layers': None, 'entangle': 'chain', 'qnn_encoding': 'mod3', 'pinn_hidden': 4, 'pinn_width': 50, 'fnn_hidden': 2, 'fnn_width': 10, 'n_grid': 50, 'chunk': 5000, 'lam_bc': 1.0, 'lam_ic': 1.0, 'seed': 0, 'device': 'cpu', 'threads': 8, 'ckpt_every': 1, 'log_every': 1, 'resume': True, 'eval_nt': 51, 'eval_nx': 101, 'check_chunking': False, 'time_evals': 0, 'out': 'results_2d_full'}
+points: interior 112896  bc 9604  ic 2500  total 125000
+
+=== fnn  params=314  (paper reports 8114)
+  resumed from results_2d_full/fnn.pt at epoch 86
+ep  87  loss 6.9694e-04  pde 3.30e-04 bc 2.18e-05 ic 3.45e-04  [13846s, 13846.4s/ep, 22 loss evals]
+device=cpu threads=8 args={'model': 'fnn', 'epochs': 150, 'max_iter': 20, 'qubits': 4, 'layers': 10, 'emb_layers': None, 'entangle': 'chain', 'qnn_encoding': 'mod3', 'pinn_hidden': 4, 'pinn_width': 50, 'fnn_hidden': 2, 'fnn_width': 10, 'n_grid': 50, 'chunk': 2000, 'lam_bc': 1.0, 'lam_ic': 1.0, 'seed': 0, 'device': 'cpu', 'threads': 8, 'ckpt_every': 1, 'log_every': 1, 'resume': True, 'eval_nt': 51, 'eval_nx': 101, 'check_chunking': False, 'time_evals': 0, 'out': 'results_2d_full'}
+points: interior 112896  bc 9604  ic 2500  total 125000
+
+=== fnn  params=314  (paper reports 8114)
+  resumed from results_2d_full/fnn.pt at epoch 87
+ep  88  loss 6.8450e-04  pde 3.25e-04 bc 2.28e-05 ic 3.36e-04  [14827s, 14827.2s/ep, 21 loss evals]
+ep  89  loss 6.7424e-04  pde 3.20e-04 bc 2.12e-05 ic 3.33e-04  [15813s, 7906.6s/ep, 43 loss evals]
+ep  90  loss 6.5697e-04  pde 3.14e-04 bc 2.08e-05 ic 3.22e-04  [16748s, 5582.6s/ep, 64 loss evals]
+ep  91  loss 6.4596e-04  pde 3.11e-04 bc 1.92e-05 ic 3.15e-04  [17731s, 4432.8s/ep, 86 loss evals]
+ep  92  loss 6.2874e-04  pde 3.07e-04 bc 2.05e-05 ic 3.01e-04  [18814s, 3762.9s/ep, 110 loss evals]
+ep  93  loss 6.1835e-04  pde 3.14e-04 bc 1.86e-05 ic 2.85e-04  [19791s, 3298.5s/ep, 132 loss evals]
+ep  94  loss 6.0554e-04  pde 3.07e-04 bc 1.80e-05 ic 2.80e-04  [20820s, 2974.2s/ep, 155 loss evals]
+ep  95  loss 5.9333e-04  pde 2.98e-04 bc 1.76e-05 ic 2.78e-04  [21845s, 2730.7s/ep, 178 loss evals]
+ep  96  loss 5.8211e-04  pde 2.91e-04 bc 1.75e-05 ic 2.73e-04  [22823s, 2535.9s/ep, 200 loss evals]
+ep  97  loss 5.7063e-04  pde 2.88e-04 bc 1.95e-05 ic 2.63e-04  [23754s, 2375.4s/ep, 221 loss evals]
+ep  98  loss 5.6192e-04  pde 2.87e-04 bc 1.86e-05 ic 2.56e-04  [24820s, 2256.4s/ep, 245 loss evals]
+ep  99  loss 5.4827e-04  pde 2.81e-04 bc 1.90e-05 ic 2.48e-04  [25756s, 2146.3s/ep, 266 loss evals]
+ep 100  loss 5.3784e-04  pde 2.76e-04 bc 1.86e-05 ic 2.43e-04  [26731s, 2056.2s/ep, 287 loss evals]
+ep 101  loss 5.2777e-04  pde 2.69e-04 bc 1.91e-05 ic 2.40e-04  [27763s, 1983.0s/ep, 309 loss evals]
+ep 102  loss 5.1942e-04  pde 2.58e-04 bc 2.02e-05 ic 2.41e-04  [28757s, 1917.1s/ep, 331 loss evals]
+ep 103  loss 5.1302e-04  pde 2.46e-04 bc 2.17e-05 ic 2.46e-04  [29726s, 1857.9s/ep, 353 loss evals]
+ep 104  loss 5.0623e-04  pde 2.46e-04 bc 2.24e-05 ic 2.38e-04  [30734s, 1807.9s/ep, 374 loss evals]
+ep 105  loss 4.9963e-04  pde 2.42e-04 bc 2.22e-05 ic 2.35e-04  [31807s, 1767.1s/ep, 397 loss evals]
+ep 106  loss 4.9283e-04  pde 2.44e-04 bc 2.21e-05 ic 2.26e-04  [32808s, 1726.7s/ep, 419 loss evals]
+ep 107  loss 4.8545e-04  pde 2.37e-04 bc 2.12e-05 ic 2.28e-04  [33792s, 1689.6s/ep, 441 loss evals]
+ep 108  loss 4.7621e-04  pde 2.33e-04 bc 2.16e-05 ic 2.22e-04  [34743s, 1654.4s/ep, 462 loss evals]
+ep 109  loss 4.6859e-04  pde 2.24e-04 bc 2.08e-05 ic 2.23e-04  [35684s, 1622.0s/ep, 483 loss evals]
+ep 110  loss 4.5966e-04  pde 2.15e-04 bc 2.08e-05 ic 2.24e-04  [36666s, 1594.2s/ep, 505 loss evals]
+ep 111  loss 4.5319e-04  pde 2.08e-04 bc 2.07e-05 ic 2.24e-04  [37721s, 1571.7s/ep, 528 loss evals]
+ep 112  loss 4.4488e-04  pde 2.03e-04 bc 1.98e-05 ic 2.22e-04  [38781s, 1551.2s/ep, 551 loss evals]
+ep 113  loss 4.3741e-04  pde 2.03e-04 bc 2.01e-05 ic 2.14e-04  [39769s, 1529.6s/ep, 573 loss evals]
+ep 114  loss 4.2790e-04  pde 2.08e-04 bc 1.97e-05 ic 2.01e-04  [40745s, 1509.1s/ep, 595 loss evals]
+ep 115  loss 4.2055e-04  pde 2.09e-04 bc 1.97e-05 ic 1.92e-04  [41669s, 1488.2s/ep, 616 loss evals]
+ep 116  loss 4.1372e-04  pde 2.11e-04 bc 1.99e-05 ic 1.83e-04  [42599s, 1468.9s/ep, 637 loss evals]
+ep 117  loss 4.0910e-04  pde 2.04e-04 bc 1.98e-05 ic 1.85e-04  [43527s, 1450.9s/ep, 658 loss evals]
+ep 118  loss 4.0223e-04  pde 1.98e-04 bc 1.87e-05 ic 1.86e-04  [44507s, 1435.7s/ep, 680 loss evals]
+device=cpu threads=8 args={'model': 'fnn', 'epochs': 150, 'max_iter': 20, 'qubits': 4, 'layers': 10, 'emb_layers': None, 'entangle': 'chain', 'qnn_encoding': 'mod3', 'pinn_hidden': 4, 'pinn_width': 50, 'fnn_hidden': 2, 'fnn_width': 10, 'n_grid': 50, 'chunk': 5000, 'lam_bc': 1.0, 'lam_ic': 1.0, 'seed': 0, 'device': 'cpu', 'threads': 8, 'ckpt_every': 1, 'log_every': 1, 'resume': True, 'eval_nt': 51, 'eval_nx': 101, 'check_chunking': False, 'time_evals': 0, 'out': 'results_2d_full'}
+points: interior 112896  bc 9604  ic 2500  total 125000
+
+=== fnn  params=314  (paper reports 8114)
+  resumed from results_2d_full/fnn.pt at epoch 118
+ep 119  loss 3.9815e-04  pde 1.92e-04 bc 1.82e-05 ic 1.88e-04  [45234s, 45233.8s/ep, 21 loss evals]
+ep 120  loss 3.9273e-04  pde 1.90e-04 bc 1.95e-05 ic 1.83e-04  [46176s, 23087.8s/ep, 43 loss evals]
+ep 121  loss 3.8691e-04  pde 1.92e-04 bc 1.95e-05 ic 1.75e-04  [47030s, 15676.6s/ep, 64 loss evals]
+ep 122  loss 3.8245e-04  pde 1.90e-04 bc 1.86e-05 ic 1.74e-04  [47744s, 11936.1s/ep, 86 loss evals]
+ep 123  loss 3.7873e-04  pde 1.90e-04 bc 1.86e-05 ic 1.70e-04  [48607s, 9721.3s/ep, 108 loss evals]
+ep 124  loss 3.7441e-04  pde 1.86e-04 bc 1.80e-05 ic 1.71e-04  [49408s, 8234.6s/ep, 132 loss evals]
+ep 125  loss 3.7059e-04  pde 1.85e-04 bc 1.79e-05 ic 1.68e-04  [50127s, 7161.0s/ep, 154 loss evals]
+ep 126  loss 3.6667e-04  pde 1.79e-04 bc 1.71e-05 ic 1.71e-04  [50878s, 6359.7s/ep, 177 loss evals]
+ep 127  loss 3.6344e-04  pde 1.75e-04 bc 1.71e-05 ic 1.72e-04  [51580s, 5731.1s/ep, 198 loss evals]
+ep 128  loss 3.6016e-04  pde 1.72e-04 bc 1.68e-05 ic 1.71e-04  [52275s, 5227.5s/ep, 219 loss evals]
+ep 129  loss 3.5332e-04  pde 1.65e-04 bc 1.70e-05 ic 1.71e-04  [52993s, 4817.6s/ep, 241 loss evals]
+ep 130  loss 3.4929e-04  pde 1.68e-04 bc 1.71e-05 ic 1.65e-04  [53793s, 4482.7s/ep, 264 loss evals]
+ep 131  loss 3.4510e-04  pde 1.69e-04 bc 1.65e-05 ic 1.60e-04  [54510s, 4193.1s/ep, 286 loss evals]
+ep 132  loss 3.4017e-04  pde 1.67e-04 bc 1.68e-05 ic 1.56e-04  [55273s, 3948.1s/ep, 308 loss evals]
+ep 133  loss 3.3715e-04  pde 1.66e-04 bc 1.62e-05 ic 1.55e-04  [55974s, 3731.6s/ep, 329 loss evals]
+ep 134  loss 3.3184e-04  pde 1.66e-04 bc 1.67e-05 ic 1.49e-04  [56695s, 3543.4s/ep, 351 loss evals]
+ep 135  loss 3.2898e-04  pde 1.62e-04 bc 1.65e-05 ic 1.51e-04  [57396s, 3376.3s/ep, 372 loss evals]
+ep 136  loss 3.2630e-04  pde 1.61e-04 bc 1.68e-05 ic 1.49e-04  [58103s, 3227.9s/ep, 393 loss evals]
+ep 137  loss 3.2380e-04  pde 1.57e-04 bc 1.68e-05 ic 1.50e-04  [58846s, 3097.2s/ep, 415 loss evals]
+ep 138  loss 3.2090e-04  pde 1.54e-04 bc 1.71e-05 ic 1.50e-04  [59592s, 2979.6s/ep, 437 loss evals]
+ep 139  loss 3.1832e-04  pde 1.55e-04 bc 1.67e-05 ic 1.47e-04  [60359s, 2874.2s/ep, 460 loss evals]
+ep 140  loss 3.1515e-04  pde 1.56e-04 bc 1.71e-05 ic 1.42e-04  [61112s, 2777.8s/ep, 481 loss evals]
+ep 141  loss 3.1170e-04  pde 1.54e-04 bc 1.73e-05 ic 1.41e-04  [62072s, 2698.8s/ep, 505 loss evals]
+ep 142  loss 3.0817e-04  pde 1.51e-04 bc 1.71e-05 ic 1.40e-04  [62989s, 2624.5s/ep, 528 loss evals]
+ep 143  loss 3.0543e-04  pde 1.49e-04 bc 1.68e-05 ic 1.39e-04  [63737s, 2549.5s/ep, 550 loss evals]
+ep 144  loss 3.0299e-04  pde 1.46e-04 bc 1.69e-05 ic 1.40e-04  [64548s, 2482.6s/ep, 573 loss evals]
+ep 145  loss 3.0110e-04  pde 1.46e-04 bc 1.71e-05 ic 1.38e-04  [65293s, 2418.3s/ep, 596 loss evals]
+ep 146  loss 2.9899e-04  pde 1.46e-04 bc 1.77e-05 ic 1.35e-04  [66012s, 2357.6s/ep, 618 loss evals]
+ep 147  loss 2.9701e-04  pde 1.45e-04 bc 1.78e-05 ic 1.34e-04  [66726s, 2300.9s/ep, 640 loss evals]
+ep 148  loss 2.9498e-04  pde 1.42e-04 bc 1.73e-05 ic 1.36e-04  [67520s, 2250.7s/ep, 662 loss evals]
+ep 149  loss 2.9240e-04  pde 1.40e-04 bc 1.73e-05 ic 1.35e-04  [68402s, 2206.5s/ep, 685 loss evals]
+ep 150  loss 2.9057e-04  pde 1.40e-04 bc 1.73e-05 ic 1.33e-04  [69179s, 2161.8s/ep, 708 loss evals]
+{
+ "L2_rel": 0.03479974225790614,
+ "L2_abs_norm": 3.479785741354179,
+ "RMS": 0.004824430366636535,
+ "MSE": 2.327512836252473e-05,
+ "Linf_abs": 0.09146870004705732,
+ "Linf_rel": 0.09146870004705732,
+ "params": 314,
+ "paper_params": 8114,
+ "total_loss": 0.0002905721684034818,
+ "epochs": 150,
+ "seconds": 69178.6,
+ "cfg": {
+  "qubits": 4,
+  "layers": 10,
+  "emb_layers": null,
+  "entangle": "chain",
+  "n_grid": 50,
+  "max_iter": 20,
+  "lam_bc": 1.0,
+  "lam_ic": 1.0,
+  "pinn_hidden": 4,
+  "pinn_width": 50,
+  "fnn_hidden": 2,
+  "fnn_width": 10,
+  "seed": 0
+ }
+}

@@ -1,0 +1,159 @@
+device=cpu threads=4 args={'model': 'all', 'epochs': 150, 'max_iter': 20, 'qubits': 6, 'layers': 3, 'emb_layers': None, 'entangle': 'chain', 'n_int': 50, 'lam_bc': 1.0, 'lam_ic': 1.0, 'ic_sign': 1.0, 'seed': 1, 'device': 'cpu', 'threads': 4, 'ckpt_every': 10, 'resume': True, 'out': 'results_1d_L3_seed1'}
+
+=== pinn  params=7851
+ep   1  loss 2.0335e-01  pde 6.41e-02 bc 1.56e-03 ic 1.38e-01  [1s, 0.9s/ep]
+ep  10  loss 6.0919e-06  pde 3.17e-06 bc 6.10e-07 ic 2.32e-06  [8s, 0.8s/ep]
+ep  20  loss 2.3576e-06  pde 1.57e-06 bc 5.13e-08 ic 7.36e-07  [20s, 1.0s/ep]
+ep  30  loss 1.1228e-06  pde 8.14e-07 bc 1.90e-08 ic 2.90e-07  [31s, 1.0s/ep]
+ep  40  loss 6.6725e-07  pde 4.96e-07 bc 1.79e-08 ic 1.53e-07  [41s, 1.0s/ep]
+ep  50  loss 6.6663e-07  pde 4.95e-07 bc 1.81e-08 ic 1.54e-07  [50s, 1.0s/ep]
+ep  60  loss 6.6629e-07  pde 4.94e-07 bc 1.81e-08 ic 1.54e-07  [59s, 1.0s/ep]
+ep  70  loss 6.6597e-07  pde 4.94e-07 bc 1.81e-08 ic 1.54e-07  [67s, 1.0s/ep]
+ep  80  loss 6.6567e-07  pde 4.94e-07 bc 1.81e-08 ic 1.54e-07  [76s, 1.0s/ep]
+ep  90  loss 6.6536e-07  pde 4.93e-07 bc 1.81e-08 ic 1.54e-07  [85s, 0.9s/ep]
+ep 100  loss 6.6506e-07  pde 4.93e-07 bc 1.82e-08 ic 1.54e-07  [95s, 0.9s/ep]
+ep 110  loss 6.6476e-07  pde 4.93e-07 bc 1.81e-08 ic 1.54e-07  [104s, 0.9s/ep]
+ep 120  loss 6.6445e-07  pde 4.92e-07 bc 1.82e-08 ic 1.54e-07  [113s, 0.9s/ep]
+ep 130  loss 6.6416e-07  pde 4.92e-07 bc 1.82e-08 ic 1.54e-07  [122s, 0.9s/ep]
+ep 140  loss 6.6386e-07  pde 4.92e-07 bc 1.82e-08 ic 1.54e-07  [131s, 0.9s/ep]
+ep 150  loss 6.6356e-07  pde 4.91e-07 bc 1.82e-08 ic 1.54e-07  [140s, 0.9s/ep]
+{
+ "L2_rel": 0.0005864573879705591,
+ "Linf_abs": 0.001570022852063424,
+ "Linf_rel": 0.001570022852063424,
+ "MSE": 1.662597836814003e-07,
+ "RMS": 0.00040774965810089935,
+ "params": 7851,
+ "total_loss": 6.635635804320333e-07,
+ "epochs": 150,
+ "seconds": 140.3,
+ "cfg": {
+  "qubits": 6,
+  "layers": 3,
+  "emb_layers": null,
+  "entangle": "chain",
+  "n_int": 50,
+  "max_iter": 20,
+  "lam_bc": 1.0,
+  "lam_ic": 1.0,
+  "ic_sign": 1.0,
+  "seed": 1
+ }
+}
+
+=== fnn  params=260
+
+  interrupted: checkpoint saved at epoch 0 -> results_1d_L3_seed1/fnn.pt
+device=cpu threads=4 args={'model': 'all', 'epochs': 150, 'max_iter': 20, 'qubits': 6, 'layers': 3, 'emb_layers': None, 'entangle': 'chain', 'n_int': 50, 'lam_bc': 1.0, 'lam_ic': 1.0, 'ic_sign': 1.0, 'seed': 1, 'device': 'cpu', 'threads': 4, 'ckpt_every': 10, 'resume': True, 'out': 'results_1d_L3_seed1'}
+
+=== pinn  params=7851
+  resumed from results_1d_L3_seed1/pinn.pt at epoch 150
+{
+ "L2_rel": 0.0005864573879705591,
+ "Linf_abs": 0.001570022852063424,
+ "Linf_rel": 0.001570022852063424,
+ "MSE": 1.662597836814003e-07,
+ "RMS": 0.00040774965810089935,
+ "params": 7851,
+ "total_loss": 6.635635804320333e-07,
+ "epochs": 150,
+ "seconds": 140.3,
+ "cfg": {
+  "qubits": 6,
+  "layers": 3,
+  "emb_layers": null,
+  "entangle": "chain",
+  "n_int": 50,
+  "max_iter": 20,
+  "lam_bc": 1.0,
+  "lam_ic": 1.0,
+  "ic_sign": 1.0,
+  "seed": 1
+ }
+}
+
+=== fnn  params=260
+ep   1  loss 1.6856e-01  pde 6.45e-03 bc 2.54e-02 ic 1.37e-01  [56s, 55.9s/ep]
+ep  10  loss 6.4782e-05  pde 3.44e-05 bc 1.53e-06 ic 2.89e-05  [513s, 51.3s/ep]
+ep  20  loss 2.1081e-05  pde 1.24e-05 bc 7.59e-07 ic 7.91e-06  [1012s, 50.6s/ep]
+ep  30  loss 1.2087e-05  pde 7.05e-06 bc 2.79e-07 ic 4.76e-06  [1522s, 50.7s/ep]
+ep  40  loss 7.9113e-06  pde 4.86e-06 bc 1.82e-07 ic 2.87e-06  [2035s, 50.9s/ep]
+ep  50  loss 7.0825e-06  pde 4.34e-06 bc 6.90e-08 ic 2.67e-06  [2555s, 51.1s/ep]
+ep  60  loss 6.5229e-06  pde 4.08e-06 bc 1.27e-07 ic 2.32e-06  [3090s, 51.5s/ep]
+ep  70  loss 6.1087e-06  pde 3.85e-06 bc 5.94e-08 ic 2.20e-06  [3608s, 51.5s/ep]
+ep  80  loss 5.5710e-06  pde 3.33e-06 bc 3.61e-08 ic 2.21e-06  [4100s, 51.2s/ep]
+ep  90  loss 5.2828e-06  pde 3.05e-06 bc 3.08e-08 ic 2.20e-06  [4592s, 51.0s/ep]
+ep 100  loss 4.8047e-06  pde 2.72e-06 bc 6.49e-08 ic 2.02e-06  [5093s, 50.9s/ep]
+ep 110  loss 4.0958e-06  pde 2.26e-06 bc 7.49e-08 ic 1.76e-06  [5594s, 50.9s/ep]
+ep 120  loss 3.2170e-06  pde 1.96e-06 bc 5.60e-08 ic 1.20e-06  [6086s, 50.7s/ep]
+ep 130  loss 2.7234e-06  pde 1.57e-06 bc 5.58e-08 ic 1.10e-06  [6579s, 50.6s/ep]
+ep 140  loss 2.6539e-06  pde 1.55e-06 bc 5.31e-08 ic 1.06e-06  [7122s, 50.9s/ep]
+ep 150  loss 2.6528e-06  pde 1.55e-06 bc 5.32e-08 ic 1.05e-06  [7681s, 51.2s/ep]
+{
+ "L2_rel": 0.0010949893914079718,
+ "Linf_abs": 0.002088804298564062,
+ "Linf_rel": 0.002088804298564062,
+ "MSE": 5.796076526299271e-07,
+ "RMS": 0.0007613196783414489,
+ "params": 260,
+ "total_loss": 2.652760187437428e-06,
+ "epochs": 150,
+ "seconds": 7680.8,
+ "cfg": {
+  "qubits": 6,
+  "layers": 3,
+  "emb_layers": null,
+  "entangle": "chain",
+  "n_int": 50,
+  "max_iter": 20,
+  "lam_bc": 1.0,
+  "lam_ic": 1.0,
+  "ic_sign": 1.0,
+  "seed": 1
+ }
+}
+
+=== qnn  params=108
+sáb 12 dic 2026 10:48:49 -05 QNN semilla 1
+device=cpu threads=8 args={'model': 'qnn', 'epochs': 150, 'max_iter': 20, 'qubits': 6, 'layers': 3, 'emb_layers': None, 'entangle': 'chain', 'n_int': 50, 'lam_bc': 1.0, 'lam_ic': 1.0, 'ic_sign': 1.0, 'seed': 1, 'device': 'cpu', 'threads': 8, 'ckpt_every': 10, 'resume': True, 'out': 'results_1d_L3_seed1'}
+
+=== qnn  params=108
+ep   1  loss 2.2738e-01  pde 1.01e-01 bc 7.08e-04 ic 1.26e-01  [48s, 47.9s/ep]
+ep  10  loss 4.8461e-05  pde 3.60e-05 bc 9.76e-08 ic 1.24e-05  [503s, 50.3s/ep]
+ep  20  loss 1.0954e-05  pde 6.57e-06 bc 9.79e-09 ic 4.37e-06  [1032s, 51.6s/ep]
+ep  30  loss 7.4753e-06  pde 4.18e-06 bc 4.27e-09 ic 3.29e-06  [1550s, 51.7s/ep]
+ep  40  loss 4.6810e-06  pde 3.46e-06 bc 6.55e-09 ic 1.22e-06  [2089s, 52.2s/ep]
+ep  50  loss 3.8096e-06  pde 3.01e-06 bc 3.31e-09 ic 7.98e-07  [2620s, 52.4s/ep]
+ep  60  loss 3.5406e-06  pde 2.86e-06 bc 4.12e-09 ic 6.80e-07  [3201s, 53.3s/ep]
+ep  70  loss 3.3890e-06  pde 2.76e-06 bc 4.49e-09 ic 6.26e-07  [3718s, 53.1s/ep]
+ep  80  loss 3.1982e-06  pde 2.63e-06 bc 3.13e-09 ic 5.64e-07  [4205s, 52.6s/ep]
+ep  90  loss 3.0784e-06  pde 2.43e-06 bc 2.34e-09 ic 6.43e-07  [4738s, 52.6s/ep]
+ep 100  loss 2.9245e-06  pde 2.30e-06 bc 5.97e-09 ic 6.16e-07  [5286s, 52.9s/ep]
+ep 110  loss 2.8231e-06  pde 2.24e-06 bc 6.56e-09 ic 5.72e-07  [5866s, 53.3s/ep]
+ep 120  loss 2.6318e-06  pde 2.06e-06 bc 1.01e-08 ic 5.65e-07  [6417s, 53.5s/ep]
+ep 130  loss 2.1245e-06  pde 1.70e-06 bc 9.72e-09 ic 4.16e-07  [7002s, 53.9s/ep]
+ep 140  loss 1.9699e-06  pde 1.52e-06 bc 7.96e-09 ic 4.41e-07  [7599s, 54.3s/ep]
+ep 150  loss 1.7881e-06  pde 1.38e-06 bc 1.08e-08 ic 3.92e-07  [8181s, 54.5s/ep]
+{
+ "L2_rel": 0.0007190636414801784,
+ "Linf_abs": 0.0017809932928130046,
+ "Linf_rel": 0.0017809932928130046,
+ "MSE": 2.499475862896491e-07,
+ "RMS": 0.0004999475835421641,
+ "params": 108,
+ "total_loss": 1.7880868392602344e-06,
+ "epochs": 150,
+ "seconds": 8181.5,
+ "cfg": {
+  "qubits": 6,
+  "layers": 3,
+  "emb_layers": null,
+  "entangle": "chain",
+  "n_int": 50,
+  "max_iter": 20,
+  "lam_bc": 1.0,
+  "lam_ic": 1.0,
+  "ic_sign": 1.0,
+  "seed": 1
+ }
+}

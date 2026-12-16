@@ -1,0 +1,13 @@
+evaluación: 21 tiempos × 41 x = 861 puntos
+fnn: |u_qiskit - u_pennylane|max = 1.11e-15   exacto: L2 8.639e-04 Linf 1.795e-03  [2s]
+  shots      100: L2 1.042e-01 ± 2.9e-03  Linf 2.942e-01 ± 1.7e-02  [3s]
+  shots     1000: L2 3.287e-02 ± 6.4e-04  Linf 8.524e-02 ± 5.5e-03  [4s]
+  shots    10000: L2 1.059e-02 ± 3.2e-04  Linf 2.952e-02 ± 9.5e-04  [11s]
+  shots   100000: L2 3.449e-03 ± 6.4e-05  Linf 8.876e-03 ± 1.4e-04  [80s]
+  shots  1000000: L2 1.380e-03 ± 2.9e-05  Linf 3.040e-03 ± 3.5e-04  [855s]
+qnn: |u_qiskit - u_pennylane|max = 1.55e-15   exacto: L2 1.858e-03 Linf 3.419e-03  [4s]
+  shots      100: L2 2.597e-01 ± 8.2e-03  Linf 8.680e-01 ± 2.5e-01  [7s]
+  shots     1000: L2 7.659e-02 ± 1.5e-03  Linf 2.635e-01 ± 3.3e-02  [9s]
+  shots    10000: L2 2.385e-02 ± 7.2e-04  Linf 7.211e-02 ± 1.3e-02  [24s]
+  shots   100000: L2 8.031e-03 ± 2.5e-04  Linf 2.533e-02 ± 5.6e-04  [178s]
+  shots  1000000: L2 3.048e-03 ± 5.6e-05  Linf 7.821e-03 ± 6.9e-04  [1728s]

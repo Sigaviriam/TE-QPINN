@@ -1,0 +1,6 @@
+
+=== solfit
+entrenamiento 2475 puntos, evaluación 67626 puntos; pérdida de un modelo que predice 0: 1.8205e-02
+qnn:4:10:10  params  240  loss 6.650e-04  L2 rel 1.446e-01  Linf 3.916e-01  L2 por t 0.000: 3.24e-01, 0.052: 2.98e-02, 0.100: 5.84e-01  [372.3s]
+qnn:4:10:2   params  144  loss 7.741e-04  L2 rel 1.709e-01  Linf 4.166e-01  L2 por t 0.000: 3.43e-01, 0.052: 5.27e-02, 0.100: 5.58e-01  [217.1s]
+fnn:4:10:0   params  314  loss 2.395e-06  L2 rel 1.051e-02  Linf 2.845e-02  L2 por t 0.000: 1.55e-02, 0.052: 8.04e-03, 0.100: 1.66e-02  [177.4s]

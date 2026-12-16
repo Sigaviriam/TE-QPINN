@@ -1,0 +1,30 @@
+{
+ "pinn": {
+  "L2_rel": 0.016275554330953238,
+  "L2_abs_norm": 1.6274672804687034,
+  "RMS": 0.002256346554700547,
+  "MSE": 5.091099774909029e-06,
+  "Linf_abs": 0.020147424572869166,
+  "Linf_rel": 0.020147424572869166,
+  "params": 7901,
+  "paper_params": 271,
+  "total_loss": 0.00013187965849006288,
+  "epochs": 150,
+  "seconds": 3296.5,
+  "cfg": {
+   "qubits": 4,
+   "layers": 10,
+   "emb_layers": null,
+   "entangle": "chain",
+   "n_grid": 50,
+   "max_iter": 20,
+   "lam_bc": 1.0,
+   "lam_ic": 1.0,
+   "pinn_hidden": 4,
+   "pinn_width": 50,
+   "fnn_hidden": 2,
+   "fnn_width": 10,
+   "seed": 0
+  }
+ }
+}

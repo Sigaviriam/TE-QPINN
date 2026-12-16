@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Anexo: el código del estudio</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; }
+  body { font-family: 'Segoe UI', sans-serif; color: #14213d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .slide { width: 1920px; height: 1080px; position: relative; padding: 128px 128px 0; overflow: hidden; page-break-after: always; break-after: page; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .cream { background: #f5f4ef; }
+  .beige { background: #ece7dc; }
+
+  .eyebrow { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: .14em; color: #2a62b0; text-transform: uppercase; }
+  h1 { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-weight: 600; font-size: 54px; line-height: 1.15; margin-top: 30px; letter-spacing: -.005em; }
+  .footer { position: absolute; left: 128px; right: 128px; bottom: 60px; display: flex; justify-content: space-between; font-size: 23px; color: #5b6472; }
+
+  .card { background: #fdfcf7; border: 2px solid #d9d4c7; border-radius: 16px; padding: 30px 38px 28px; display: flex; flex-direction: column; }
+  .tag { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: .12em; color: #56606e; text-transform: uppercase; }
+  .file { font-family: 'Cascadia Mono', 'Consolas', monospace; font-weight: 600; font-size: 29px; margin-top: 16px; color: #14213d; }
+  .desc { font-size: 22px; line-height: 1.42; color: #3f4857; margin-top: 12px; margin-bottom: 18px; }
+  .out { margin-top: auto; padding-top: 16px; border-top: 2px solid #d9d4c7; font-size: 20px; color: #5b6472; }
+  .out b { font-family: 'Cascadia Mono', 'Consolas', monospace; font-weight: 500; color: #2a62b0; }
+  .accent-blue { border-top: 7px solid #2a62b0; }
+  .accent-orange { border-top: 7px solid #b5490f; }
+  .accent-navy { border-top: 7px solid #14213d; }
+
+  /* diapositiva 17 */
+  .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 28px; margin-top: 52px; height: 650px; }
+
+  /* diapositiva 18 */
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 52px; height: 408px; }
+  .grid4 .file { font-size: 26px; }
+  .grid4 .desc { font-size: 23px; }
+  .flow { margin-top: 36px; background: #14213d; border-radius: 16px; padding: 30px 40px; display: flex; align-items: center; gap: 22px; }
+  .flow .lbl { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: .12em; color: #8fb4ec; text-transform: uppercase; margin-right: 10px; }
+  .step { flex: 1; }
+  .step .n { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-weight: 600; font-size: 25px; color: #f5f1e6; }
+  .step .f { font-family: 'Cascadia Mono', 'Consolas', monospace; font-size: 17px; color: #a9b6cc; margin-top: 6px; }
+  .arrow { color: #8fb4ec; font-size: 34px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ 17 ============================ -->
+<section class="slide cream">
+  <div class="eyebrow">Anexo · El código del estudio</div>
+  <h1>Seis scripts producen todos los resultados</h1>
+
+  <div class="grid6">
+    <div class="card accent-blue">
+      <div class="tag">Modelos · caso 1D</div>
+      <div class="file">te_qpinn_1d.py</div>
+      <div class="desc">Entrena los tres modelos en la barra 1D con L&#8209;BFGS y los compara con la referencia RK45 (L2 y L∞).</div>
+      <div class="out">Produce <b>results_1d_L3*/</b> · diap. 5–6</div>
+    </div>
+    <div class="card accent-blue">
+      <div class="tag">Modelos · caso 2D</div>
+      <div class="file">03_models_2d.py</div>
+      <div class="desc">Los mismos tres modelos en la placa 2D. Calcula la pérdida por bloques para que quepan los 125.000 puntos en memoria.</div>
+      <div class="out">Produce <b>results_2d_*/</b> · diap. 7–9</div>
+    </div>
+    <div class="card accent-orange">
+      <div class="tag">Diagnóstico · QNN 2D</div>
+      <div class="file">diag_qnn_2d.py</div>
+      <div class="desc">Busca por qué QNN se estanca: qué predice en t = 0, si hay barren plateau y si logra ajustar la IC o u(x, y, t) sin PDE.</div>
+      <div class="out">Produce <b>diag_qnn_2d*/</b> · diap. 11–12</div>
+    </div>
+    <div class="card accent-navy">
+      <div class="tag">Extensión Qiskit</div>
+      <div class="file">qiskit_1d.py</div>
+      <div class="desc">Reconstruye en Qiskit los modelos 1D ya entrenados, verifica que dan lo mismo que PennyLane y simula shots y ruido IBM.</div>
+      <div class="out">Produce <b>results_qiskit_1d/</b> · diap. 13</div>
+    </div>
+    <div class="card accent-navy">
+      <div class="tag">Extensión Qiskit</div>
+      <div class="file">mitigation_1d.py</div>
+      <div class="desc">Mitiga el ruido de FakeTorino y FakeBrisbane: corrige la lectura (REM) y extrapola a ruido cero (ZNE).</div>
+      <div class="out">Produce <b>summary_mitigation</b> · diap. 14</div>
+    </div>
+    <div class="card accent-orange">
+      <div class="tag">Experimentos · QNN 2D</div>
+      <div class="file">exp_qnn_2d.py</div>
+      <div class="desc">Intenta sacar a QNN de la solución casi constante: más peso a la IC (λ = 10) o preentrenarla primero. Ninguna funciona.</div>
+      <div class="out">Produce <b>exp_qnn_2d/</b> · diap. 11</div>
+    </div>
+  </div>
+
+  <div class="footer"><span>TE-QPINN · Estudio de reproducibilidad</span><span>17</span></div>
+</section>
+
+<!-- ============================ 18 ============================ -->
+<section class="slide beige">
+  <div class="eyebrow">Anexo · El código del estudio</div>
+  <h1>Cuatro scripts de apoyo y el flujo completo</h1>
+
+  <div class="grid4">
+    <div class="card">
+      <div class="tag">Figuras 1D</div>
+      <div class="file">plot_1d.py</div>
+      <div class="desc">Dibuja la referencia RK45, las curvas de pérdida y los mapas de error del caso 1D.</div>
+      <div class="out">Solo lee los <b>.npz</b> guardados</div>
+    </div>
+    <div class="card">
+      <div class="tag">Figuras 2D</div>
+      <div class="file">plot_2d.py</div>
+      <div class="desc">Dibuja la gaussiana de referencia, la predicción y el error de cada modelo en t = 0; 0,05 y 0,1.</div>
+      <div class="out">Solo lee los <b>.npz</b> guardados</div>
+    </div>
+    <div class="card">
+      <div class="tag">Tabla de semillas</div>
+      <div class="file">seeds_1d_table.py</div>
+      <div class="desc">Resume las 3 semillas 1D: media ± desviación de cada métrica y el orden de los modelos en cada semilla.</div>
+      <div class="out">Datos de la <b>diapositiva 6</b></div>
+    </div>
+    <div class="card">
+      <div class="tag">Informe</div>
+      <div class="file">export_informe.py</div>
+      <div class="desc">Convierte el informe de Markdown a HTML con las figuras incluidas y lo imprime a PDF con Chrome o Edge.</div>
+      <div class="out">Genera <b>INFORME_TE-QPINN.pdf</b></div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="lbl">Flujo</div>
+    <div class="step"><div class="n">1 · Entrenar</div><div class="f">te_qpinn_1d · 03_models_2d</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">2 · Llevar a Qiskit</div><div class="f">qiskit_1d · mitigation_1d</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">3 · Diagnosticar QNN</div><div class="f">diag_qnn_2d · exp_qnn_2d</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">4 · Figuras e informe</div><div class="f">plot_* · seeds · export</div></div>
+  </div>
+
+  <div class="footer"><span>TE-QPINN · Estudio de reproducibilidad</span><span>18</span></div>
+</section>
+
+</body>
+</html>

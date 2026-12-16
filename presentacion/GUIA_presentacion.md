@@ -286,6 +286,38 @@ Léelas como cuatro afirmaciones, una por línea:
 
 Frase de cierre: "El estudio confirma lo que el paper muestra en 1D, corrige lo que reporta en 2D, explica por qué QNN falla y estima el costo de llevar estos modelos a hardware real."
 
+## Diapositivas 17–18: anexo, el código del estudio
+
+Estas dos diapositivas van después de las conclusiones. Úsalas si preguntan cómo se obtuvo algún resultado o si quieren ver el código. Cada tarjeta nombra un script, dice qué hace, qué carpeta de resultados produce y en qué diapositiva se usa.
+
+### 17. Seis scripts producen todos los resultados
+
+| Script | Qué hace | Resultados | Diapositivas |
+| --- | --- | --- | --- |
+| `te_qpinn_1d.py` | Entrena PINN, FNN-TE-QPINN y QNN-TE-QPINN en el caso 1D con L-BFGS; calcula la referencia RK45 y los errores L2 y L∞ | `results_1d_L3*/` | 5–6 |
+| `03_models_2d.py` | Los mismos tres modelos en 2D; calcula la pérdida por bloques para que los 125.000 puntos quepan en memoria | `results_2d_*/` | 7–9 |
+| `diag_qnn_2d.py` | Diagnostica por qué QNN se estanca: qué predice en t = 0, varianza del gradiente (barren plateau), ajuste solo de la IC y ajuste supervisado de u(x, y, t) con las 5 codificaciones | `diag_qnn_2d*/` | 11–12 |
+| `exp_qnn_2d.py` | Intenta sacar a QNN de la solución casi constante: λ_ic = 10 o preentrenar la IC | `exp_qnn_2d/` | 11 |
+| `qiskit_1d.py` | Reconstruye en Qiskit los modelos 1D ya entrenados, verifica que coinciden con PennyLane y simula shots y ruido IBM | `results_qiskit_1d/` | 13 |
+| `mitigation_1d.py` | Mitiga el ruido de FakeTorino y FakeBrisbane con REM y ZNE (lineal y Richardson) | `summary_mitigation.json` | 14 |
+
+Cómo explicarla: "Los resultados salen de seis scripts. Dos entrenan los modelos, uno por caso. Dos estudian por qué falla QNN en 2D. Y dos llevan los modelos 1D a Qiskit." Los colores de las tarjetas siguen esa agrupación: azul para los modelos, naranja para el diagnóstico de QNN y azul oscuro para Qiskit.
+
+### 18. Cuatro scripts de apoyo y el flujo completo
+
+| Script | Qué hace |
+| --- | --- |
+| `plot_1d.py` | Dibuja las figuras del caso 1D: referencia RK45, curvas de pérdida y mapas de error |
+| `plot_2d.py` | Dibuja las figuras del caso 2D: la gaussiana de referencia, la predicción y el error de cada modelo en t = 0; 0,05 y 0,1 |
+| `seeds_1d_table.py` | Resume las 3 semillas 1D: media ± desviación de cada métrica y el orden de los modelos en cada semilla (datos de la diapositiva 6) |
+| `export_informe.py` | Convierte el informe de Markdown a HTML con las figuras incluidas y lo imprime a PDF con Chrome o Edge |
+
+Los dos de figuras solo leen los `.npz` guardados: no entrenan nada y tardan segundos.
+
+La banda inferior resume el flujo del estudio en cuatro pasos: **entrenar** (`te_qpinn_1d`, `03_models_2d`) → **llevar a Qiskit** (`qiskit_1d`, `mitigation_1d`) → **diagnosticar QNN** (`diag_qnn_2d`, `exp_qnn_2d`) → **figuras e informe** (`plot_*`, `seeds_1d_table`, `export_informe`).
+
+Si preguntan si se puede reproducir: todos los resultados ya están guardados en las carpetas `results_*`, así que las figuras y tablas se regeneran en segundos. Repetir los entrenamientos sí toma horas (1D ~2,7 h; 2D reducido ~14 h en CPU). Los comandos están en el README del repositorio.
+
 ## Preguntas probables y respuestas cortas
 
 **¿Por qué los modelos cuánticos tardan tanto si tienen menos parámetros?** Porque el circuito se simula en un computador clásico: en cada punto se calcula el estado completo de 6 qubits (64 amplitudes) y se deriva dos veces para la ecuación. Menos parámetros no significa menos cómputo. En 1D: PINN 1 min, FNN 52 min, QNN 1,8 h.
